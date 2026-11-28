@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block page_title %}NABL Track{% endblock %}
+
+{% block title %}NABL Track{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div>
+    <div class="eyebrow">NABL REGISTER</div>
+    <h1>NABL Track</h1>
+    <p class="page-subtitle">Track NABL numbers, ULR references, SRC numbers, and job series in one register.</p>
+  </div>
+  <div><a class="btn btn-secondary" href="{{ url_for('nabl_track.sheet') }}">NABL Sheet</a></div>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-stack">
+      {% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<section class="card nabl-track-toolbar">
+  <div>
+    <strong>NABL numbering rule</strong>
+    <span class="muted">{{ numbering_rule }}</span>
+    {% if imported %}<span class="muted">{{ imported }} workbook rows imported.</span>{% endif %}
+  </div>
+  <form method="get" class="inline-form">
+    <label class="sr-only" for="nabl-search">Search NABL Track</label>
+    <input id="nabl-search" type="search" name="q" value="{{ search }}" placeholder="Search NABL, SRC, job, company or ULR">
+    <button class="btn btn-secondary" type="submit">Search</button>
+  </form>
+  {% if current_user.is_superadmin or current_user.has_permission('manage_settings') %}
+  <form method="post" action="{{ url_for('nabl_track.import_sheet') }}" enctype="multipart/form-data" class="inline-form">
+    <label class="file-control">
+      <span>Import NABL Sheet</span>
+      <input type="file" name="nabl_file" accept=".xlsx,.xlsm" required>
+    </label>
+    <button class="btn btn-primary" type="submit">Import</button>
+  </form>
+  {% endif %}
+</section>
+
+{% if current_user.is_superadmin or current_user.has_permission('manage_settings') %}
+<section class="card nabl-series-panel">
+  <div>
+    <strong>Set Series</strong>
+    <span class="muted">Fallback series used when a certificate or ULR is not assigned in NABL Track.</span>
+  </div>
+  <form method="post" action="{{ url_for('nabl_track.save_series') }}" class="inline-form">
+    <label>Certificate Prefix<input name="certificate_prefix" value="{{ series.certificate_prefix }}" required></label>
+    <label>Next Certificate No.<input type="number" min="1" name="certificate_next_number" value="{{ series.certificate_next_number }}" required></label>
+    <label>ULR Prefix<input name="ulr_prefix" value="{{ series.ulr_prefix }}" required></label>
+    <label>Next ULR No.<input type="number" min="1" name="ulr_next_number" value="{{ series.ulr_next_number }}" required></label>
+    <button class="btn btn-primary" type="submit">Save Series</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card table-card">
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Month</th><th>Company</th><th>Person</th><th>Work Done By</th>
+          <th>SRC No.</th><th>Job</th><th>NABL No.</th><th>ULR No.</th><th>Non NABL Cert No.</th><th>SRC Date</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in records %}
+        <tr>
+          <td>{{ row.month or '-' }}</td>
+          <td>{{ row.company or '-' }}</td>
+          <td>{{ row.person or '-' }}</td>
+          <td>{{ row.work_done_by or '-' }}</td>
+          <td>{{ row.src_no }}</td>
+          <td>{{ row.job_no }}</td>
+          <td><strong>{{ row.nabl_no }}</strong></td>
+          <td>{{ row.ulr_no or '-' }}</td>
+          <td>{{ row.non_nabl_cert_no or '-' }}</td>
+          <td>{{ row.src_date.strftime('%d-%m-%Y') if row.src_date else '-' }}</td>
+          <td>{{ row.status or 'AVAILABLE' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="11" class="empty-state">No NABL records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

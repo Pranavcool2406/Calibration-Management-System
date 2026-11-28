@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block page_title %}{{ 'Edit' if track else 'New' }} Master Trace{% endblock %}
+{% block content %}
+<form class="track-form" method="post">
+  <div class="track-head">
+    <div><h2>{{ 'Edit Master Trace' if track else 'New Master Trace Entry' }}</h2><p class="muted">Received date is saved only when Mark Received is pressed.</p></div>
+    <div class="head-actions"><a class="btn-secondary" href="{{ url_for('master_track.index') }}">Back</a><button class="btn-primary" type="submit">Save</button></div>
+  </div>
+  <div class="form-card">
+    <div class="form-grid">
+      <div><label>Instrument Out Date / Dispatch Date</label><input type="date" name="instrument_out_date" value="{{ track.instrument_out_date.strftime('%Y-%m-%d') if track and track.instrument_out_date else '' }}"></div>
+      <div class="span-2"><label>Master Instrument Name *</label>
+        {% set selected_masters = (track.master_instrument_name.split(' | ') if track and track.master_instrument_name else []) %}
+        {% set selected_assets = (track.hnc_code.split(' | ') if track and track.hnc_code else []) %}
+        <div id="master-selection-list" class="master-selection-list">
+          <table class="master-instrument-table"><thead><tr><th>Sr. No.</th><th>Master Instrument Name</th><th>Asset Code</th><th>Location / Company</th><th>Actions</th></tr></thead><tbody>
+          {% set row_count = selected_masters|length if selected_masters else 1 %}
+          {% for row_index in range(row_count) %}
+          {% set selected_value = selected_masters[row_index] if selected_masters and row_index < selected_masters|length else '' %}
+          {% set selected_asset = selected_assets[row_index] if selected_assets and row_index < selected_assets|length else '' %}
+          <tr class="master-selection-row"><td>{{ row_index + 1 }}</td><td class="master-name-cell"><select class="master-name-input" name="master_instrument_name" required aria-label="Master instrument {{ row_index + 1 }}" data-current="{{ selected_value }}"><option value="">Select master instrument</option>{% for master in masters %}<option value="{{ master.instrument_name }}" data-asset="{{ master.asset_code or master.instrument_no or '' }}" {% if selected_value == master.instrument_name %}selected{% endif %}>{{ master.instrument_no or master.asset_code or 'Master' }} - {{ master.instrument_name }}{% if master.serial_no %} - {{ master.serial_no }}{% endif %}</option>{% endfor %}</select></td><td><input class="master-asset-input" name="hnc_code" value="{{ selected_asset }}" placeholder="Asset Code" aria-label="Asset Code {{ row_index + 1 }}"></td><td class="master-location-cell">{{ track.location_company_name if track else '' }}</td><td>{% if row_index > 0 %}<button type="button" class="remove-master" title="Remove master">&times;</button>{% else %}<span class="row-placeholder">-</span>{% endif %}</td></tr>
+          {% endfor %}
+          </tbody></table>
+        </div>
+        <button type="button" id="add-master" class="add-master"><i data-lucide="plus"></i> Add Master</button>
+        <template id="master-select-template"><tr class="master-selection-row"><td class="row-number"></td><td class="master-name-cell"><select class="master-name-input" name="master_instrument_name" required aria-label="Additional master instrument"><option value="">Select master instrument</option>{% for master in masters %}<option value="{{ master.instrument_name }}" data-asset="{{ master.asset_code or master.instrument_no or '' }}">{{ master.instrument_no or master.asset_code or 'Master' }} - {{ master.instrument_name }}{% if master.serial_no %} - {{ master.serial_no }}{% endif %}</option>{% endfor %}</select></td><td><input class="master-asset-input" name="hnc_code" placeholder="Asset Code" aria-label="Additional Asset Code"></td><td class="master-location-cell"></td><td><button type="button" class="remove-master" title="Remove master">&times;</button></td></tr></template>
+      </div>
+      <div class="span-2"><label>Location / Company Name</label><input name="location_company_name" value="{{ track.location_company_name if track else '' }}"></div>
+      <div><label>Type</label><select name="challan_type"><option value="Returnable" {{ 'selected' if not track or track.challan_type == 'Returnable' else '' }}>Returnable</option><option value="Non Returnable" {{ 'selected' if track and track.challan_type == 'Non Returnable' else '' }}>Non Returnable</option></select></div>
+      <div class="span-2"><label>Engineer Name</label><input name="engineer_name" value="{{ track.engineer_name if track else '' }}"></div>
+      <div class="span-2"><label>Remarks</label><input name="remarks" value="{{ track.remarks if track else '' }}"></div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block extra_css %}
+<style>
+.track-form{display:flex;flex-direction:column;gap:20px}.track-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.track-head h2{margin:0}.muted{color:#64748b}.head-actions{display:flex;gap:10px}.form-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:20px;box-shadow:0 12px 34px rgba(15,23,42,.08)}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.span-2{grid-column:span 2}.form-grid label{display:block;font-size:12px;font-weight:800;text-transform:uppercase;color:#475569;margin-bottom:8px}.form-grid input{width:100%;height:42px;border:1px solid #cbd5e1;border-radius:12px;padding:0 12px}.btn-primary,.btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;text-decoration:none;padding:11px 15px;font-weight:800}@media(max-width:900px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.track-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.span-2{grid-column:span 1}}
+ .master-selection-list{overflow-x:auto}.master-instrument-table{width:100%;min-width:720px;border-collapse:collapse;border:1px solid #cbd5e1;margin-top:4px}.master-instrument-table th{background:#f8fafc;color:#475569;font-size:11px;text-align:left;text-transform:uppercase;padding:9px;border-bottom:1px solid #cbd5e1}.master-instrument-table td{padding:7px 9px;border-bottom:1px solid #e2e8f0;vertical-align:middle}.master-instrument-table tr:last-child td{border-bottom:0}.master-selection-row select{width:100%}.add-master,.remove-master{border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f766e;font-weight:800;cursor:pointer}.add-master{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:8px 12px}.add-master svg{width:16px;height:16px}.remove-master{width:36px;height:36px;font-size:20px;line-height:1;color:#b91c1c}.row-placeholder{color:#94a3b8}.field-help{display:block;color:#64748b;font-size:12px;margin-top:6px}
+.master-name-input{width:100%;min-width:260px;height:42px;border:1px solid #cbd5e1;border-radius:12px;padding:0 12px;background:#fff}.master-asset-input{width:150px;max-width:100%;height:42px;border:1px solid #cbd5e1;border-radius:12px;padding:0 12px}.manual-master-input{width:100%;margin-top:6px;height:38px;border:1px solid #cbd5e1;border-radius:10px;padding:0 10px}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const masterList = document.getElementById('master-selection-list');
+const masterTemplate = document.getElementById('master-select-template');
+function addManualOption(row) {
+  const name = row.querySelector('.master-name-input');
+  const asset = row.querySelector('.master-asset-input');
+  if (!name || !asset) return;
+  if (!name.querySelector('option[value="__manual__"]')) {
+    const option = document.createElement('option');
+    option.value = '__manual__';
+    option.textContent = '+ Enter Manually';
+    name.appendChild(option);
+  }
+  let manual = row.querySelector('.manual-master-input');
+  if (!manual) {
+    manual = document.createElement('input');
+    manual.type = 'text';
+    manual.name = 'manual_master_instrument_name';
+    manual.className = 'manual-master-input';
+    manual.placeholder = 'Custom Master Instrument Name';
+    manual.setAttribute('aria-label', 'Custom Master Instrument Name');
+    manual.style.cssText = 'width:100%;height:38px;border:1px solid #cbd5e1;border-radius:10px;padding:0 10px;background:#fff;margin-top:6px';
+    const nameCell = row.querySelector('.master-name-cell');
+    (nameCell || asset.parentNode).appendChild(manual);
+  }
+  const current = name.dataset.current || '';
+  if (current && !Array.from(name.options).some((option) => option.value === current)) {
+    name.value = '__manual__';
+    manual.value = current;
+  }
+}
+function syncManual(row) {
+  const name = row.querySelector('.master-name-input');
+  const manual = row.querySelector('.manual-master-input');
+  const asset = row.querySelector('.master-asset-input');
+  if (!name || !manual || !asset) return false;
+  const isManual = name.value === '__manual__';
+  manual.hidden = !isManual;
+  manual.required = isManual;
+  if (isManual) asset.dataset.autofilled = '';
+  return isManual;
+}
+function syncMasterAsset(row) {
+  const name = row.querySelector('.master-name-input');
+  const asset = row.querySelector('.master-asset-input');
+  if (!name || !asset) return;
+  if (syncManual(row)) return;
+  const option = name.selectedOptions?.[0];
+  if (option && option.dataset.asset && (!asset.value || asset.dataset.autofilled === '1')) {
+    asset.value = option.dataset.asset;
+    asset.dataset.autofilled = '1';
+  } else if (!option || !name.value) {
+    asset.dataset.autofilled = '';
+  }
+}
+masterList?.querySelectorAll('.master-selection-row').forEach((row) => {
+  addManualOption(row);
+  syncMasterAsset(row);
+});
+masterList?.addEventListener('input', (event) => {
+  if (event.target.classList.contains('master-name-input')) {
+    syncMasterAsset(event.target.closest('.master-selection-row'));
+  } else if (event.target.classList.contains('manual-master-input')) {
+    event.target.closest('.master-selection-row').querySelector('.master-name-input').dataset.current = event.target.value;
+  } else if (event.target.classList.contains('master-asset-input')) {
+    event.target.dataset.autofilled = '';
+  }
+});
+masterList?.addEventListener('change', (event) => {
+  if (event.target.classList.contains('master-name-input')) {
+    syncMasterAsset(event.target.closest('.master-selection-row'));
+  }
+});
+function syncMasterLocations() {
+  const location = document.querySelector('[name="location_company_name"]')?.value || '';
+  masterList?.querySelectorAll('.master-location-cell').forEach((cell) => { cell.textContent = location; });
+}
+function updateRowNumbers() {
+  masterList?.querySelectorAll('.master-selection-row').forEach((row, index) => {
+    const number = row.querySelector('.row-number');
+    if (number) number.textContent = index + 1;
+  });
+}
+document.querySelector('[name="location_company_name"]')?.addEventListener('input', syncMasterLocations);
+syncMasterLocations();
+document.getElementById('add-master')?.addEventListener('click', () => {
+  const fragment = masterTemplate.content.cloneNode(true);
+  masterList.appendChild(fragment);
+  const row = masterList.lastElementChild;
+  addManualOption(row);
+  syncMasterAsset(row);
+  syncMasterLocations();
+  updateRowNumbers();
+});
+masterList?.addEventListener('click', (event) => {
+  const remove = event.target.closest('.remove-master');
+  if (remove) {
+    remove.closest('.master-selection-row')?.remove();
+    updateRowNumbers();
+  }
+});
+updateRowNumbers();
+</script>
+{% endblock %}

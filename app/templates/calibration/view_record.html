@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block page_title %}Calibration View - {{ instrument.instrument_name }}{% endblock %}
+{% block content %}
+<style>
+.view-page{max-width:1100px;margin:0 auto;padding:24px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;box-shadow:0 8px 28px rgba(15,23,42,.06)}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}h2{margin:0}.section-title{margin:24px 0 12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #e2e8f0;padding-bottom:8px}.detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.detail{background:#f8fafc;border-radius:10px;padding:12px}.detail strong{display:block;color:#64748b;font-size:11px;text-transform:uppercase;margin-bottom:4px}.table-wrap{overflow-x:auto;border:1px solid #e2e8f0;border-radius:12px}.mini-table{width:100%;border-collapse:collapse;min-width:720px}.mini-table th{background:#f8fafc;color:#475569;font-size:11px;text-transform:uppercase;padding:10px;border-bottom:1px solid #e2e8f0}.mini-table td{padding:10px;border-bottom:1px solid #f1f5f9;font-size:13px}.btn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border-radius:9px;text-decoration:none;font-weight:700}.secondary{background:#eef1f5;color:#1d2939}.report{background:#0f766e;color:#fff}.actions{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:760px){.detail-grid{grid-template-columns:1fr}.head{flex-direction:column}}
+</style>
+{% set columns = record.dynamic_parameters or [] %}
+<div class="view-page">
+  <div class="card">
+    <div class="head">
+      <div><h2><i data-lucide="eye"></i> Calibration Record</h2><p class="muted">Read-only view. No values can be edited here.</p></div>
+      <div class="actions">
+        <a class="btn secondary" href="{{ request.referrer or url_for('calibration.history') }}">Back</a>
+        {% if instrument.status == 'APPROVED' and current_user.has_permission('download_reports') %}
+        <a class="btn report" href="{{ url_for('reports.download_pdf', instrument_id=instrument.id) }}" target="_blank"><i data-lucide="file-text"></i>PDF</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="section-title">Instrument & SRC Details</div>
+    <div class="detail-grid">
+      <div class="detail"><strong>SRC No.</strong>{{ instrument.src_no }}</div>
+      <div class="detail"><strong>Job No.</strong>{{ instrument.job_no }}</div>
+      <div class="detail"><strong>Customer</strong>{{ instrument.customer_name }}</div>
+      <div class="detail"><strong>Instrument</strong>{{ instrument.instrument_name }}</div>
+      <div class="detail"><strong>Asset / Serial</strong>{{ instrument.asset_code }} / {{ instrument.serial_no or '-' }}</div>
+      <div class="detail"><strong>Status</strong>{{ instrument.status.replace('_',' ') }}</div>
+    </div>
+
+    <div class="section-title">Calibration Data</div>
+    <div class="detail-grid">
+      <div class="detail"><strong>Temp/Humidity</strong>{{ record.env_temperature }} / {{ record.humidity }}</div>
+      <div class="detail"><strong>Unit</strong>{{ record.pressure_unit or instrument.pressure_unit or '-' }}</div>
+      <div class="detail"><strong>WI / Instruction No.</strong>{{ record.procedure_std or '-' }}</div>
+      <div class="detail"><strong>Calibration Date</strong>{{ record.date_of_calibration.strftime('%d/%m/%Y') if record.date_of_calibration else '-' }}</div>
+      <div class="detail"><strong>Certificate Date</strong>{{ record.date_of_certificate_issue.strftime('%d/%m/%Y') if record.date_of_certificate_issue else '-' }}</div>
+      <div class="detail"><strong>Due Date</strong>{{ record.suggested_due_date.strftime('%d/%m/%Y') if record.suggested_due_date else '-' }}</div>
+      <div class="detail"><strong>Certificate No.</strong>{{ record.certificate_no or '-' }}</div>
+      <div class="detail"><strong>ULR No.</strong>{{ record.ulr_no or '-' }}</div>
+      <div class="detail"><strong>Approved By</strong>{{ record.approved_by_user.full_name if record.approved_by_user else '-' }}</div>
+    </div>
+
+    <div class="section-title">Readings From Uploaded Excel Format</div>
+    <div class="table-wrap">
+      <table class="mini-table">
+        <thead><tr>{% for column in columns %}<th>{{ column.parameter_name }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for reading in record.readings or [] %}
+          <tr>{% for column in columns %}<td>{{ reading.get(column.key, '') }}</td>{% endfor %}</tr>
+          {% else %}
+          <tr><td colspan="{{ columns|length or 1 }}">No readings entered.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

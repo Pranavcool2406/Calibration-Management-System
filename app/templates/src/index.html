@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% import "components/_ui.html" as ui %}
+
+{% block page_title %}SRC Inward{% endblock %}
+
+{% block content %}
+<div class="ds-page src-page">
+  <div class="ds-page-head">
+    <div>
+      <p class="ds-eyebrow">Source Register</p>
+      <h1>SRC Inward Register</h1>
+      <p class="ds-page-copy">Search, filter, barcode, and maintain incoming instruments without leaving the register workflow.</p>
+    </div>
+    <div class="ds-page-actions">
+      {% if current_user.has_permission('create_src_inward') %}
+      <a href="{{ url_for('src.new') }}" class="ds-button primary"><i data-lucide="plus"></i>New Inward</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <form class="ds-card src-filter" method="GET">
+    <div class="ds-form-grid">
+      <div class="ds-field"><label>SRC No.</label><input type="text" name="src_no" value="{{ filters.src_no }}" placeholder="SRC number"></div>
+      <div class="ds-field"><label>Job No.</label><input type="text" name="job_no" value="{{ filters.job_no }}" placeholder="Job number"></div>
+      <div class="ds-field"><label>Customer</label><input type="text" name="customer_name" value="{{ filters.customer_name }}" placeholder="Customer"></div>
+      <div class="ds-field"><label>Calibration Agency</label><input type="text" name="vendor_name" value="{{ filters.vendor_name }}" placeholder="Calibration agency"></div>
+      <div class="ds-field"><label>NABL / Non NABL</label><select name="accreditation_type"><option value="">All</option><option value="NABL" {{ 'selected' if filters.accreditation_type == 'NABL' else '' }}>NABL</option><option value="Non NABL" {{ 'selected' if filters.accreditation_type == 'Non NABL' else '' }}>Non NABL</option></select></div>
+      <div class="ds-field"><label>PO Number</label><input type="text" name="po_number" value="{{ filters.po_number }}" placeholder="PO number"></div>
+      <div class="ds-field"><label>Asset Code</label><input type="text" name="asset_code" value="{{ filters.asset_code }}" placeholder="Asset code"></div>
+      <div class="ds-field"><label>Instrument</label><input type="text" name="instrument_name" value="{{ filters.instrument_name }}" placeholder="Instrument"></div>
+      <div class="ds-field"><label>Cal. / Instrument Location</label><input type="text" name="calibration_location" value="{{ filters.calibration_location }}" placeholder="Location"></div>
+      <div class="ds-field"><label>Status</label><select name="status"><option value="">All</option><option value="PENDING_CAL" {{ 'selected' if filters.status == 'PENDING_CAL' else '' }}>Pending Calibration</option><option value="CAL_DONE" {{ 'selected' if filters.status == 'CAL_DONE' else '' }}>Calibration Done</option><option value="APPROVED" {{ 'selected' if filters.status == 'APPROVED' else '' }}>Approved</option><option value="REJECTED" {{ 'selected' if filters.status == 'REJECTED' else '' }}>Rejected</option></select></div>
+      <div class="ds-field"><label>Start Date</label><input type="date" name="start_date" value="{{ filters.start_date }}"></div>
+      <div class="ds-field"><label>End Date</label><input type="date" name="end_date" value="{{ filters.end_date }}"></div>
+    </div>
+    <div class="ds-page-actions filter-actions">
+      <button class="ds-button primary" type="submit"><i data-lucide="filter"></i>Apply Filters</button>
+      <button class="ds-button" type="submit" formaction="{{ url_for('src.download_pdf') }}" formtarget="_blank"><i data-lucide="file-down"></i>Download PDF</button>
+      <a class="ds-button" href="{{ url_for('src.index') }}">Reset</a>
+    </div>
+  </form>
+
+  <div class="ds-table-wrap">
+    <table class="ds-table">
+      <thead>
+        <tr>
+          <th>SRC No.</th>
+          <th>Job No.</th>
+          <th>Customer</th>
+          <th>Calibration Agency</th>
+          <th>NABL / Non NABL</th>
+          <th>PO Number</th>
+          <th>Asset Code</th>
+          <th>Instrument</th>
+          <th>INST LOC</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inst in instruments %}
+        <tr>
+          <td><strong>{{ inst.src_no }}</strong></td>
+          <td>{{ inst.job_no }}</td>
+          <td>{{ inst.customer_name[:30] }}</td>
+          <td>{{ inst.vendor_name or '-' }}</td>
+          <td>{{ inst.accreditation_type or 'NABL' }}</td>
+          <td>{{ inst.po_number or '-' }}</td>
+          <td>{{ inst.asset_code or '-' }}<br><span class="muted">{{ inst.serial_no or '-' }}</span></td>
+          <td>{{ inst.instrument_name }}<br><span class="muted">Unit {{ inst.pressure_unit or '-' }}</span></td>
+          <td>{{ inst.calibration_location or 'In Lab' }}<br><span class="muted">{{ inst.instrument_location or '-' }}</span></td>
+          <td>{{ ui.status_badge(inst.status) }}</td>
+          <td>{{ inst.created_at.strftime('%d/%m/%y') }}</td>
+          <td class="ds-actions">
+            <a href="{{ url_for('src.barcode', id=inst.id) }}" class="ds-icon-btn" title="Generate Barcode" target="_blank"><i data-lucide="barcode"></i></a>
+            <a href="{{ url_for('src.edit', id=inst.id) }}" class="ds-icon-btn" title="Edit"><i data-lucide="pencil"></i></a>
+            {% if current_user.is_superadmin or inst.created_by == current_user.id %}
+            <a href="{{ url_for('src.delete', id=inst.id) }}" class="ds-icon-btn danger" title="Delete" data-confirm="Delete this entry?"><i data-lucide="trash-2"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="12" class="ds-empty">No SRC inward records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pagination and pagination.pages > 1 %}
+  <nav class="ds-pagination" aria-label="SRC pages">
+    {% if pagination.has_prev %}<a class="ds-page-link" href="{{ url_for('src.index', page=pagination.prev_num, src_no=filters.src_no, job_no=filters.job_no, customer_name=filters.customer_name, vendor_name=filters.vendor_name, accreditation_type=filters.accreditation_type, po_number=filters.po_number, asset_code=filters.asset_code, instrument_name=filters.instrument_name, calibration_location=filters.calibration_location, status=filters.status, start_date=filters.start_date, end_date=filters.end_date) }}">Previous</a>{% endif %}
+    {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+      {% if page_num %}<a class="ds-page-link {{ 'active' if page_num == pagination.page else '' }}" href="{{ url_for('src.index', page=page_num, src_no=filters.src_no, job_no=filters.job_no, customer_name=filters.customer_name, vendor_name=filters.vendor_name, accreditation_type=filters.accreditation_type, po_number=filters.po_number, asset_code=filters.asset_code, instrument_name=filters.instrument_name, calibration_location=filters.calibration_location, status=filters.status, start_date=filters.start_date, end_date=filters.end_date) }}">{{ page_num }}</a>{% else %}<span class="ds-page-gap">...</span>{% endif %}
+    {% endfor %}
+    {% if pagination.has_next %}<a class="ds-page-link" href="{{ url_for('src.index', page=pagination.next_num, src_no=filters.src_no, job_no=filters.job_no, customer_name=filters.customer_name, vendor_name=filters.vendor_name, accreditation_type=filters.accreditation_type, po_number=filters.po_number, asset_code=filters.asset_code, instrument_name=filters.instrument_name, calibration_location=filters.calibration_location, status=filters.status, start_date=filters.start_date, end_date=filters.end_date) }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.src-page{display:grid;gap:18px}.src-filter{padding:20px}.filter-actions{margin-top:16px}.muted{color:#64748b;font-size:12px}.ds-actions{white-space:nowrap}.ds-table th:nth-child(9),.ds-table td:nth-child(9){width:92px;max-width:92px}.ds-table td:nth-child(9){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-icon-btn{width:34px;height:34px;display:inline-grid;place-items:center;border:1px solid #eef2f7;border-radius:10px;background:#fff;color:#64748b;text-decoration:none;margin-right:5px}.ds-icon-btn:hover{background:#f8fafc;color:#0f172a}.ds-icon-btn.danger:hover{background:#fff1f2;color:#be123c;border-color:#fecdd3}.ds-icon-btn svg{width:16px;height:16px}.ds-pagination{display:flex;align-items:center;justify-content:flex-end;gap:6px}.ds-page-link,.ds-page-gap{min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;border:1px solid #eef2f7;border-radius:9px;background:#fff;color:#475569;text-decoration:none;font-size:12px;font-weight:700}.ds-page-link.active{background:#17365D;color:#fff;border-color:#17365D}.ds-page-link:hover{background:#f8fafc;color:#0f172a}
+</style>
+{% endblock %}

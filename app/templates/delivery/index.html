@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block page_title %}Delivery Challan{% endblock %}
+{% block content %}
+<div class="dc-page">
+  <div class="dc-head">
+    <div>
+      <h2>Delivery Challan Register</h2>
+      <p class="muted">Create, track, download, and print delivery challans.</p>
+    </div>
+    {% if current_user.has_permission('create_delivery_challan') or current_user.is_superadmin %}
+    <a class="btn-primary" href="{{ url_for('delivery.new') }}"><i data-lucide="plus"></i> New Challan</a>
+    {% endif %}
+  </div>
+
+  <form class="filter-card" method="get">
+    <div class="form-grid">
+      <div>
+        <label>Challan No.</label>
+        <input type="text" name="challan_no" value="{{ filters.challan_no }}" placeholder="Search challan no">
+      </div>
+      <div>
+        <label>Customer</label>
+        <input type="text" name="customer_name" value="{{ filters.customer_name }}" placeholder="M/s customer name">
+      </div>
+      <div>
+        <label>Start Date</label>
+        <input type="date" name="start_date" value="{{ filters.start_date }}">
+      </div>
+      <div>
+        <label>End Date</label>
+        <input type="date" name="end_date" value="{{ filters.end_date }}">
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button class="btn-primary" type="submit"><i data-lucide="filter"></i> Apply Filters</button>
+      <a class="btn-secondary" href="{{ url_for('delivery.index') }}">Reset</a>
+    </div>
+  </form>
+
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Challan No.</th>
+          <th>Date</th>
+          <th>M/s</th>
+          <th>Purpose</th>
+          <th>Type</th>
+          <th>Items</th>
+          <th>Prepared By</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for challan in challans %}
+        <tr>
+          <td><strong>{{ challan.challan_no }}</strong></td>
+          <td>{{ challan.challan_date.strftime('%d/%m/%Y') if challan.challan_date else '-' }}</td>
+          <td>{{ challan.customer_name }}</td>
+          <td>{{ challan.purpose or '-' }}</td>
+          <td><span class="status-pill">{{ challan.challan_type }}</span></td>
+          <td>{{ challan.items|length }}</td>
+          <td>{{ challan.prepared_by or '-' }}</td>
+          <td class="actions">
+            <a href="{{ url_for('delivery.view', id=challan.id) }}" title="View"><i data-lucide="eye"></i></a>
+            {% if current_user.has_permission('create_delivery_challan') or current_user.is_superadmin %}
+            <a href="{{ url_for('delivery.edit', id=challan.id) }}" title="Edit"><i data-lucide="pencil"></i></a>
+            {% endif %}
+            <a href="{{ url_for('delivery.download_pdf', id=challan.id) }}" title="Download PDF" target="_blank"><i data-lucide="file-text"></i></a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty-state">No delivery challans found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if pagination.pages > 1 or pagination.total %}
+    <div class="pagination-bar">
+      <span class="pagination-summary">
+        {% if pagination.total %}
+        Showing {{ pagination.first }}-{{ pagination.last }} of {{ pagination.total }} records
+        {% else %}
+        Showing 0 of 0 records
+        {% endif %}
+      </span>
+      {% if pagination.pages > 1 %}
+      <nav class="pagination" aria-label="Delivery Challan pages">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('delivery.index', page=pagination.prev_num, **filters) }}" aria-label="Previous page">Previous</a>
+        {% else %}
+        <span class="disabled">Previous</span>
+        {% endif %}
+        {% for page_number in pagination.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
+          {% if page_number %}
+            {% if page_number == pagination.page %}
+            <span class="active" aria-current="page">{{ page_number }}</span>
+            {% else %}
+            <a href="{{ url_for('delivery.index', page=page_number, **filters) }}">{{ page_number }}</a>
+            {% endif %}
+          {% else %}
+          <span class="ellipsis">...</span>
+          {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+        <a href="{{ url_for('delivery.index', page=pagination.next_num, **filters) }}" aria-label="Next page">Next</a>
+        {% else %}
+        <span class="disabled">Next</span>
+        {% endif %}
+      </nav>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.dc-page{display:flex;flex-direction:column;gap:22px}.dc-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.dc-head h2{margin:0;font-size:28px}.muted{color:#64748b}.filter-card,.table-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:20px;box-shadow:0 12px 34px rgba(15,23,42,.08)}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.form-grid label{display:block;font-weight:700;font-size:12px;text-transform:uppercase;color:#475569;margin-bottom:8px}.form-grid input{width:100%;height:42px;border:1px solid #cbd5e1;border-radius:12px;padding:0 12px}.filter-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:16px}.btn-primary,.btn-secondary{display:inline-flex;align-items:center;gap:8px;border:0;text-decoration:none;padding:11px 16px;font-weight:800}.data-table{width:100%;border-collapse:collapse}.data-table th{background:#f8fafc;color:#64748b;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:14px}.data-table td{border-top:1px solid #e2e8f0;padding:14px;color:#0f172a}.status-pill{display:inline-flex;background:#ecfdf5;color:#0f766e;border-radius:999px;padding:6px 10px;font-weight:800;font-size:12px}.actions{display:flex;gap:14px}.actions a{color:#0f766e}.empty-state{text-align:center;color:#64748b;padding:28px!important}.pagination-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid #e2e8f0;margin-top:16px;padding-top:16px;color:#64748b;font-size:13px}.pagination{display:flex;align-items:center;gap:6px}.pagination a,.pagination span{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;text-decoration:none;color:#0f766e;font-weight:700;background:#fff}.pagination .active{background:#0f766e;color:#fff;border-color:#0f766e}.pagination .disabled{color:#94a3b8;background:#f8fafc;cursor:not-allowed}.pagination .ellipsis{border-color:transparent;background:transparent;color:#64748b;min-width:20px;padding:0}.pagination a:hover{background:#f0fdfa;border-color:#0f766e}@media(max-width:980px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.dc-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.pagination-bar{align-items:flex-start;flex-direction:column}.pagination{flex-wrap:wrap}}
+</style>
+{% endblock %}

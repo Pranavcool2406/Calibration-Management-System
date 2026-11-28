@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block page_title %}{{ 'Edit' if instrument else 'New' }} SRC Inward{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <h2>{{ 'Edit SRC Inward' if instrument else 'Create New SRC Inward' }}</h2>
+        <form method="POST">
+            <div class="src-tabs">
+                <button type="button" class="src-tab active" data-tab="src">SRC Details</button>
+                <button type="button" class="src-tab" data-tab="commercial">NABL / PO Details</button>
+                <button type="button" class="src-tab" data-tab="instrument">Instrument Details</button>
+            </div>
+            <div class="tab-panel active" id="tab-src">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>SRC No. *</label>
+                    <input id="srcNo" type="text" name="src_no" value="{{ instrument.src_no if instrument else next_src_no }}" placeholder="Generated after company name" {% if not instrument %}readonly{% endif %} required>
+                </div>
+                <div class="form-group">
+                    <label>Job No. *</label>
+                    <input id="jobNo" type="text" name="job_no" value="{{ instrument.job_no if instrument else next_job_no }}" placeholder="Generated with SRC number" {% if not instrument %}readonly{% endif %} required>
+                </div>
+                <div class="form-group">
+                    <label>Customer Name *</label>
+                    <input id="customerName" type="text" name="customer_name" value="{{ instrument.customer_name if instrument else '' }}" required>
+                    <input type="text" name="customer_address" value="{{ instrument.customer_address if instrument else '' }}" placeholder="Client address">
+                </div>
+                <div class="form-group">
+                    <label>Calibration Agency Name</label>
+                    <input type="text" name="vendor_name" value="{{ instrument.vendor_name if instrument else '' }}">
+                </div>
+                <div class="form-group">
+                    <label>Division</label>
+                    <input type="text" name="division" value="{{ instrument.division if instrument else '' }}">
+                </div>
+                <div class="form-group">
+                    <label>SRC Date</label>
+                    <input id="srcDate" type="date" name="src_date" value="{{ instrument.src_date.strftime('%Y-%m-%d') if instrument and instrument.src_date else '' }}">
+                </div>
+                <div class="form-group">
+                    <label>Receipt Date</label>
+                    <input id="receiptDate" type="date" name="receipt_date" value="{{ instrument.receipt_date.strftime('%Y-%m-%d') if instrument and instrument.receipt_date else (instrument.src_date.strftime('%Y-%m-%d') if instrument and instrument.src_date else '') }}">
+                </div>
+            </div>
+            </div>
+
+            <div class="tab-panel" id="tab-commercial">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Accreditation</label>
+                    {% set acc = instrument.accreditation_type if instrument else 'NABL' %}
+                    <select name="accreditation_type">
+                        <option value="NABL" {{ 'selected' if acc == 'NABL' else '' }}>NABL</option>
+                        <option value="Non NABL" {{ 'selected' if acc == 'Non NABL' else '' }}>Non NABL</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>PO Number</label>
+                    <input type="text" name="po_number" value="{{ instrument.po_number if instrument else '' }}" placeholder="Purchase order number">
+                </div>
+                <div class="form-group">
+                    <label>NABL / Non-NABL No.</label>
+                    <input type="text" value="{{ instrument.nabl_tracking_no if instrument else 'Auto Generated' }}" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Calibration Location</label>
+                    {% set current_location = instrument.calibration_location if instrument else 'In Lab' %}
+                    <select name="calibration_location">
+                        {% for value in ['In Lab', 'On Site', 'Third Party'] %}
+                        <option value="{{ value }}" {{ 'selected' if current_location == value else '' }}>{{ value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            </div>
+
+            <div class="tab-panel" id="tab-instrument">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Asset Code *</label>
+                    <input type="text" name="asset_code" value="{{ instrument.asset_code if instrument else '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Instrument Condition</label>
+                    <select name="inst_condition">
+                        <option value="OK" {{ 'selected' if instrument and instrument.inst_condition=='OK' else '' }}>OK</option>
+                        <option value="Damaged" {{ 'selected' if instrument and instrument.inst_condition=='Damaged' else '' }}>Damaged</option>
+                        <option value="Partially Working" {{ 'selected' if instrument and instrument.inst_condition=='Partially Working' else '' }}>Partially Working</option>
+                        <option value="Not Working" {{ 'selected' if instrument and instrument.inst_condition=='Not Working' else '' }}>Not Working</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Instrument Name *</label>
+                    <input type="text" name="instrument_name" value="{{ instrument.instrument_name if instrument else '' }}" {% if instrument and not current_user.is_superadmin %}readonly{% endif %} required>
+                </div>
+                <div class="form-group">
+                    <label>Make</label>
+                    <input type="text" name="make" value="{{ instrument.make if instrument else '' }}" {% if instrument and not current_user.is_superadmin %}readonly{% endif %}>
+                </div>
+                <div class="form-group">
+                    <label>Model</label>
+                    <input type="text" name="model" value="{{ instrument.model if instrument else '' }}" {% if instrument and not current_user.is_superadmin %}readonly{% endif %}>
+                </div>
+                <div class="form-group">
+                    <label>Serial No.</label>
+                    <input type="text" name="serial_no" value="{{ instrument.serial_no if instrument else '' }}">
+                </div>
+                <div class="form-group">
+                    <label>Range</label>
+                    <input type="text" name="inst_range" value="{{ instrument.inst_range if instrument else '' }}" {% if instrument and not current_user.is_superadmin %}readonly{% endif %}>
+                </div>
+                <div class="form-group">
+                    <label>Accuracy</label>
+                    <input type="text" name="accuracy" value="{{ instrument.accuracy if instrument else '' }}" {% if instrument and not current_user.is_superadmin %}readonly{% endif %}>
+                </div>
+                <div class="form-group">
+                    <label>Least Count / Resolution *</label>
+                    <input type="text" name="least_count" value="{{ instrument.least_count if instrument else '' }}" placeholder="Least count or resolution" required>
+                </div>
+                <div class="form-group">
+                    <label>Unit</label>
+                    {% set pressure_unit = instrument.pressure_unit if instrument else '' %}
+                    <input type="text" name="pressure_unit" list="unitOptions" value="{{ pressure_unit }}" placeholder="Select or type unit">
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" name="instrument_location" value="{{ instrument.instrument_location if instrument else '' }}">
+                </div>
+                <div class="form-group">
+                    <label>Discipline</label>
+                    <input type="text" name="discipline" value="{{ instrument.discipline if instrument else '' }}" {% if instrument and not current_user.is_superadmin %}readonly{% endif %}>
+                </div>
+            </div>
+            </div>
+            <datalist id="unitOptions">{% for value in unit_options %}<option value="{{ value }}">{% endfor %}</datalist>
+            <div class="form-buttons">
+                <button type="submit" class="btn-primary" id="srcSaveButton">Save & Next</button>
+                <a href="{{ url_for('src.index') }}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-container { max-width: 1000px; margin: 0 auto; }
+.form-card { background: var(--card); border-radius: 24px; padding: 32px; box-shadow: 0 8px 30px rgba(0,0,0,0.05); }
+.form-card h2 { font-size: 28px; font-weight: 600; margin-bottom: 24px; }
+.src-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.src-tab{border:1px solid #E2E8F0;background:#F8FAFC;color:#475569;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}.src-tab.active{background:#0F766E;color:#fff;border-color:#0F766E}.tab-panel{display:none}.tab-panel.active{display:block}
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 20px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-weight: 500; color: var(--text-2); font-size: 13px; }
+.form-group input, .form-group select { padding: 12px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 14px; transition: 0.2s; }
+.form-group input:focus, .form-group select:focus { border-color: #007AFF; outline: none; box-shadow: 0 0 0 3px rgba(0,122,255,0.1); }
+.form-group input[readonly] { background: #F5F5F7; color: #6E6E73; }
+.form-buttons { display: flex; gap: 12px; margin-top: 32px; justify-content: flex-end; }
+.btn-secondary { background: #EFEFF4; color: #000; padding: 10px 20px; border-radius: 12px; text-decoration: none; font-weight: 500; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.src-tab').forEach(button => {
+  button.addEventListener('click', () => {
+    openSrcTab(button.dataset.tab);
+  });
+});
+const srcTabOrder = ['src', 'commercial', 'instrument'];
+const srcSaveButton = document.getElementById('srcSaveButton');
+function openSrcTab(name){
+  document.querySelectorAll('.src-tab').forEach(item => item.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+  document.querySelector(`[data-tab="${name}"]`).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  updateSrcSaveButton();
+}
+function getActiveSrcTab(){
+  return document.querySelector('.src-tab.active')?.dataset.tab || 'src';
+}
+function updateSrcSaveButton(){
+  if (!srcSaveButton) return;
+  const activeIndex = srcTabOrder.indexOf(getActiveSrcTab());
+  srcSaveButton.textContent = activeIndex === srcTabOrder.length - 1 ? 'Save' : 'Save & Next';
+  srcSaveButton.classList.remove('is-loading');
+  srcSaveButton.disabled = false;
+}
+function validatePanel(panel, report){
+  const invalidControl = [...panel.querySelectorAll('input,select,textarea')].find(control => !control.checkValidity());
+  if (!invalidControl) return true;
+  if (report) invalidControl.reportValidity();
+  return false;
+}
+const srcDate = document.getElementById('srcDate');
+const receiptDate = document.getElementById('receiptDate');
+if (srcDate && receiptDate) {
+  srcDate.addEventListener('change', () => {
+    if (!receiptDate.value) receiptDate.value = srcDate.value;
+  });
+}
+document.querySelector('form').addEventListener('submit', event => {
+  const activeTab = getActiveSrcTab();
+  const activeIndex = srcTabOrder.indexOf(activeTab);
+  const activePanel = document.getElementById('tab-' + activeTab);
+  if (activeIndex > -1 && activeIndex < srcTabOrder.length - 1) {
+    event.preventDefault();
+    if (!validatePanel(activePanel, true)) {
+      updateSrcSaveButton();
+      return;
+    }
+    openSrcTab(srcTabOrder[activeIndex + 1]);
+    document.getElementById('tab-' + srcTabOrder[activeIndex + 1])?.querySelector('input,select,textarea')?.focus();
+    return;
+  }
+
+  const panels = [...document.querySelectorAll('.tab-panel')];
+  const invalid = panels.find(panel => [...panel.querySelectorAll('input,select,textarea')].some(control => !control.checkValidity()));
+  if (invalid) {
+    event.preventDefault();
+    document.querySelectorAll('.src-tab').forEach(item => item.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+    document.querySelector(`[data-tab="${invalid.id.replace('tab-','')}"]`).classList.add('active');
+    invalid.classList.add('active');
+    invalid.querySelector(':invalid')?.reportValidity();
+    updateSrcSaveButton();
+  }
+});
+updateSrcSaveButton();
+const customer = document.getElementById('customerName');
+if (customer && !{{ 'true' if instrument else 'false' }}) {
+  let customerPreviewTimer;
+  const refreshCustomerNumber = async () => {
+    const name = customer.value.trim();
+    if (!name) {
+      document.getElementById('srcNo').value = '';
+      document.getElementById('jobNo').value = '';
+      return;
+    }
+    const response = await fetch(`{{ url_for('src.number_preview') }}?customer_name=${encodeURIComponent(name)}`);
+    if (!response.ok) return;
+    const data = await response.json();
+    document.getElementById('srcNo').value = data.src_no;
+    document.getElementById('jobNo').value = data.job_no;
+  };
+  customer.addEventListener('change', refreshCustomerNumber);
+  customer.addEventListener('input', () => {
+    clearTimeout(customerPreviewTimer);
+    customerPreviewTimer = setTimeout(refreshCustomerNumber, 350);
+  });
+}
+</script>
+{% endblock %}

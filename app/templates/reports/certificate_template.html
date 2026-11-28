@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Calibration Certificate</title>
+    <style>
+        @page { size: A4 landscape; margin: 10mm; }
+        body { font-family: 'Helvetica', Arial, sans-serif; font-size: 8pt; line-height: 1.25; }
+        .certificate-container { border: 1px solid #ccc; padding: 20px; }
+        .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #333; padding-bottom: 10px; }
+        .header h1 { font-size: 18pt; margin: 0; }
+        .section-title { background: #eee; font-weight: bold; margin: 15px 0 10px; padding: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        td, th { border: 1px solid #444; padding: 4px; vertical-align: middle; text-align: center; word-wrap: break-word; }
+        th { background: #f0f0f0; text-align: center; }
+        .signature { margin-top: 30px; display: flex; justify-content: space-between; }
+        .footer { margin-top: 30px; font-size: 8pt; text-align: center; border-top: 1px solid #ccc; padding-top: 10px; }
+    </style>
+</head>
+<body>
+<div class="certificate-container">
+    <div class="header">
+        <h1>CALIBRATION CERTIFICATE</h1>
+        <p>NABL Accredited Laboratory · ISO/IEC 17025</p>
+        <p>Global Calibration – Pune (GCR)</p>
+    </div>
+
+    <!-- Basic info -->
+    <table>
+        <tr><td width="25%"><strong>Certificate No.:</strong></td><td>{{ record.certificate_no or '—' }}</td>
+            <td width="25%"><strong>SRC No.:</strong></td><td>{{ instrument.src_no }}</td></tr>
+        <tr><td><strong>ULR No.:</strong></td><td>{{ record.ulr_no or '—' }}</td>
+            <td><strong>Job No.:</strong></td><td>{{ instrument.job_no }}</td></tr>
+        <tr><td><strong>Customer:</strong></td><td colspan="3">{{ instrument.customer_name }}<br>{{ instrument.division or '' }}</td></tr>
+        <tr><td><strong>Date of Calibration:</strong></td><td>{{ record.date_of_calibration.strftime('%d/%m/%Y') if record.date_of_calibration else '—' }}</td>
+            <td><strong>Due Date:</strong></td><td>{{ record.suggested_due_date.strftime('%d/%m/%Y') if record.suggested_due_date else '—' }}</td></tr>
+    </table>
+
+    <div class="section-title">INSTRUMENT DETAILS</div>
+    <table>
+        <tr><td><strong>Instrument Name:</strong> {{ instrument.instrument_name }}</td><td><strong>Make:</strong> {{ instrument.make or '—' }}</td></tr>
+        <tr><td><strong>Model:</strong> {{ instrument.model or '—' }}</td><td><strong>Serial No.:</strong> {{ instrument.serial_no or '—' }}</td></tr>
+        <tr><td><strong>Asset Code:</strong> {{ instrument.asset_code }}</td><td><strong>Range:</strong> {{ instrument.inst_range or '—' }}</td></tr>
+    </table>
+
+    <div class="section-title">CALIBRATION READINGS - UPLOADED EXCEL FORMAT</div>
+    <table>
+        <thead><tr>{% for column in columns %}<th>{{ column.parameter_name }}</th>{% endfor %}</tr></thead>
+        <tbody>
+            {% for r in record.readings %}
+            <tr>{% for column in columns %}<td>{{ r.get(column.key, '') }}</td>{% endfor %}</tr>
+            {% else %}
+            <tr><td colspan="{{ columns|length or 1 }}">No calibration readings entered.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="signature">
+        <div><strong>Calibrated By</strong><br>{{ record.approved_by_user.full_name if record.approved_by_user else 'GCR Team' }}</div>
+        <div><strong>Authorised By</strong><br>J. Malhotra</div>
+    </div>
+    <div class="footer">
+        Format No.: GC/FM/023 | Rev No.: 00 | Issue Date: 14/07/25<br>
+        *--- End of Calibration Certificate ---*
+    </div>
+</div>
+</body>
+</html>

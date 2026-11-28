@@ -1,0 +1,67 @@
+﻿{% extends "base.html" %}
+{% block page_title %}SRC Barcode - {{ instrument.src_no }}{% endblock %}
+{% block content %}
+<div class="barcode-page">
+  <div class="toolbar no-print">
+    <a class="btn secondary" href="{{ url_for('src.index') }}">Back</a>
+    <button class="btn primary" id="qzPrintButton" type="button" onclick="printOneOnTsc()"><i data-lucide="printer"></i> Print One on TSC TE244</button>
+    <a class="btn secondary" href="{{ url_for('src.barcode_print', id=instrument.id) }}" target="_blank"><i data-lucide="file-down"></i> Open 50 x 25 mm PDF</a>
+  </div>
+
+  <section class="barcode-label">
+    <div class="label-head">
+      <strong>GLOBAL CALIBRATION</strong>
+      <span>{{ instrument.instrument_name or 'Instrument' }}</span>
+    </div>
+    <div class="barcode-box">{{ barcode_svg|safe }}</div>
+    <div class="barcode-number">{{ barcode_no }}</div>
+    <div class="label-grid">
+      <span>SRC Date</span><strong>{{ instrument.src_date.strftime('%d-%m-%Y') if instrument.src_date else '-' }}</strong>
+      <span>SRC No</span><strong>{{ instrument.src_no or '-' }}</strong>
+      <span>Job No</span><strong>{{ instrument.job_no or '-' }}</strong>
+      <span>Asset</span><strong>{{ instrument.asset_code or '-' }}</strong>
+    </div>
+    <div class="label-footer">{{ instrument.src_no or '-' }} / {{ instrument.job_no or '-' }} / {{ instrument.instrument_name or '-' }}</div>
+  </section>
+
+  <section class="scan-data no-print">
+    <h3>Scan Data</h3>
+    <textarea readonly>{{ barcode_payload }}</textarea>
+  </section>
+</div>
+{% endblock %}
+{% block extra_css %}
+<style>
+.barcode-page{max-width:760px;margin:0 auto;padding:18px}.toolbar{display:flex;justify-content:flex-end;gap:10px;margin-bottom:18px}.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;text-decoration:none;cursor:pointer}.primary{background:#007aff;color:#fff}.secondary{background:#eef1f5;color:#1d2939}.barcode-label{box-sizing:border-box;width:50mm;height:25mm;border:1px solid #111;padding:1.25mm;background:#fff;color:#111;font-family:Arial,sans-serif;overflow:hidden}.label-head{display:flex;justify-content:space-between;gap:2mm;border-bottom:1px solid #111;padding-bottom:.7mm;font-size:6.8pt;line-height:1}.label-head span{font-size:6.2pt;text-align:right;max-width:22mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.barcode-box{display:flex;justify-content:center;margin:.8mm 0 .4mm;height:7mm;overflow:hidden}.barcode-svg{display:block;width:44mm;height:7mm;max-width:100%}.barcode-number{text-align:center;font-size:6.3pt;line-height:1;font-weight:700;letter-spacing:.02em;margin-bottom:.7mm}.label-grid{display:grid;grid-template-columns:12mm 1fr;gap:.25mm 1.2mm;font-size:6.2pt;line-height:1.05}.label-grid span{color:#444}.label-grid strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.label-footer{border-top:1px solid #111;margin-top:.7mm;padding-top:.55mm;font-size:5.8pt;line-height:1;text-align:center;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scan-data{margin-top:18px}.scan-data textarea{width:100%;min-height:90px;border:1px solid #d0d5dd;border-radius:8px;padding:10px;font:12px Consolas,monospace}@media print{@page{size:50mm 25mm;margin:0}html,body{width:50mm!important;height:25mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}body *{visibility:hidden!important}.barcode-label,.barcode-label *{visibility:visible!important}.barcode-label{position:absolute!important;left:0!important;top:0!important;width:50mm!important;height:25mm!important;margin:0!important;border:1px solid #111!important;page-break-after:avoid!important;break-after:avoid-page!important}.barcode-page{width:50mm!important;height:25mm!important;padding:0!important;margin:0!important}}
+</style>
+{% endblock %}
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/qz-tray.js') }}"></script>
+<script>
+async function printOneOnTsc() {
+  const button = document.getElementById('qzPrintButton');
+  const original = button.innerHTML;
+  button.disabled = true;
+  button.textContent = 'Connecting to printer...';
+  try {
+    if (!window.qz) throw new Error('QZ Tray library is not available.');
+    if (!qz.websocket.isActive()) await qz.websocket.connect();
+    const printers = await qz.printers.find();
+    const list = Array.isArray(printers) ? printers : [printers];
+    const printer = list.find(name => /TSC|TE244/i.test(name)) || await qz.printers.getDefault();
+    if (!printer) throw new Error('No local printer was found in QZ Tray.');
+    const response = await fetch('{{ url_for('src.barcode_tspl', id=instrument.id) }}', {credentials: 'same-origin'});
+    if (!response.ok) throw new Error('Could not prepare the sticker data.');
+    const tspl = await response.text();
+    const config = qz.configs.create(printer, {copies: 1, jobName: 'SRC Sticker {{ barcode_no }}'});
+    await qz.print(config, [{type: 'raw', format: 'command', data: tspl}]);
+    button.textContent = 'Printed one label';
+    setTimeout(() => { button.innerHTML = original; button.disabled = false; }, 1600);
+  } catch (error) {
+    alert('TSC print failed: ' + error.message + '\nMake sure QZ Tray is running and the TSC TE244 is installed on this laptop.');
+    button.innerHTML = original;
+    button.disabled = false;
+  }
+}
+</script>
+{% endblock %}

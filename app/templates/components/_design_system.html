@@ -1,0 +1,169 @@
+{# Global Calibration CMS Design System macros.
+   Standalone file. Import into pages only when approved. #}
+
+{% macro button(text, href='', type='button', variant='secondary', icon='') -%}
+  {%- if href -%}
+  <a class="gc-ds-button gc-ds-button--{{ variant }}" href="{{ href }}">{% if icon %}<i data-lucide="{{ icon }}"></i>{% endif %}{{ text }}</a>
+  {%- else -%}
+  <button class="gc-ds-button gc-ds-button--{{ variant }}" type="{{ type }}">{% if icon %}<i data-lucide="{{ icon }}"></i>{% endif %}{{ text }}</button>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro action_button(label, href='', type='button', icon='more-horizontal', variant='secondary') -%}
+  {%- if href -%}
+  <a class="gc-ds-action-button gc-ds-button--{{ variant }}" href="{{ href }}" title="{{ label }}" aria-label="{{ label }}"><i data-lucide="{{ icon }}"></i></a>
+  {%- else -%}
+  <button class="gc-ds-action-button gc-ds-button--{{ variant }}" type="{{ type }}" title="{{ label }}" aria-label="{{ label }}"><i data-lucide="{{ icon }}"></i></button>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro input(name, label='', value='', type='text', placeholder='', required=false) -%}
+<label class="gc-ds-field">
+  {% if label %}<span class="gc-ds-label">{{ label }}</span>{% endif %}
+  <input class="gc-ds-input" type="{{ type }}" name="{{ name }}" value="{{ value }}" placeholder="{{ placeholder }}" {% if required %}required{% endif %}>
+</label>
+{%- endmacro %}
+
+{% macro search(name, label='', value='', placeholder='Search', required=false) -%}
+<label class="gc-ds-field">
+  {% if label %}<span class="gc-ds-label">{{ label }}</span>{% endif %}
+  <input class="gc-ds-input gc-ds-search-input" type="search" name="{{ name }}" value="{{ value }}" placeholder="{{ placeholder }}" {% if required %}required{% endif %}>
+</label>
+{%- endmacro %}
+
+{% macro file_input(name, label='', accept='', required=false) -%}
+<label class="gc-ds-field">
+  {% if label %}<span class="gc-ds-label">{{ label }}</span>{% endif %}
+  <input class="gc-ds-file-input" type="file" name="{{ name }}" {% if accept %}accept="{{ accept }}"{% endif %} {% if required %}required{% endif %}>
+</label>
+{%- endmacro %}
+
+{% macro textarea(name, label='', value='', placeholder='', required=false) -%}
+<label class="gc-ds-field">
+  {% if label %}<span class="gc-ds-label">{{ label }}</span>{% endif %}
+  <textarea class="gc-ds-textarea" name="{{ name }}" placeholder="{{ placeholder }}" {% if required %}required{% endif %}>{{ value }}</textarea>
+</label>
+{%- endmacro %}
+
+{% macro select(name, label='', options=[], selected='', required=false) -%}
+<label class="gc-ds-field">
+  {% if label %}<span class="gc-ds-label">{{ label }}</span>{% endif %}
+  <select class="gc-ds-select" name="{{ name }}" {% if required %}required{% endif %}>
+    {% for option in options %}
+      {% if option is mapping %}
+      <option value="{{ option.value }}" {% if option.value == selected %}selected{% endif %}>{{ option.label }}</option>
+      {% else %}
+      <option value="{{ option }}" {% if option == selected %}selected{% endif %}>{{ option }}</option>
+      {% endif %}
+    {% endfor %}
+  </select>
+</label>
+{%- endmacro %}
+
+{% macro checkbox(name, label, checked=false, value='1') -%}
+<label class="gc-ds-checkbox">
+  <input class="gc-ds-check-input" type="checkbox" name="{{ name }}" value="{{ value }}" {% if checked %}checked{% endif %}>
+  <span>{{ label }}</span>
+</label>
+{%- endmacro %}
+
+{% macro radio(name, label, option_value, checked=false) -%}
+<label class="gc-ds-radio">
+  <input class="gc-ds-radio-input" type="radio" name="{{ name }}" value="{{ option_value }}" {% if checked %}checked{% endif %}>
+  <span>{{ label }}</span>
+</label>
+{%- endmacro %}
+
+{% macro date_picker(name, label='', value='', required=false) -%}
+<label class="gc-ds-field">
+  {% if label %}<span class="gc-ds-label">{{ label }}</span>{% endif %}
+  <input class="gc-ds-date-picker" type="date" name="{{ name }}" value="{{ value }}" {% if required %}required{% endif %}>
+</label>
+{%- endmacro %}
+
+{% macro badge(text, variant='default') -%}
+<span class="gc-ds-badge gc-ds-badge--{{ variant }}">{{ text }}</span>
+{%- endmacro %}
+
+{% macro status_badge(status, text='') -%}
+<span class="gc-ds-status-badge gc-ds-status-badge--{{ status|lower|replace('_', '-') }}">{{ text or status|replace('_', ' ') }}</span>
+{%- endmacro %}
+
+{% macro card(title='', icon='') -%}
+<section class="gc-ds-card">
+  {% if title %}<h2>{% if icon %}<i data-lucide="{{ icon }}"></i>{% endif %}{{ title }}</h2>{% endif %}
+  {{ caller() }}
+</section>
+{%- endmacro %}
+
+{% macro page_header(title, description='', eyebrow='', action_html='') -%}
+<header class="gc-ds-page-header">
+  <div>
+    {% if eyebrow %}<p class="gc-ds-page-header__eyebrow">{{ eyebrow }}</p>{% endif %}
+    <h1 class="gc-ds-page-header__title">{{ title }}</h1>
+    {% if description %}<p class="gc-ds-page-header__copy">{{ description }}</p>{% endif %}
+  </div>
+  {% if action_html %}<div class="gc-ds-page-header__actions">{{ action_html|safe }}</div>{% endif %}
+</header>
+{%- endmacro %}
+
+{% macro sidebar(items=[], brand='CMS', subtitle='Global Calibration', active='') -%}
+<aside class="gc-ds-sidebar">
+  <div class="gc-ds-sidebar__brand">
+    <strong>{{ brand }}</strong>
+    <span>{{ subtitle }}</span>
+  </div>
+  <nav class="gc-ds-sidebar__nav">
+    {% for item in items %}
+    <a class="gc-ds-sidebar__item {% if item.key == active %}is-active{% endif %}" href="{{ item.href }}">
+      {% if item.icon %}<i data-lucide="{{ item.icon }}"></i>{% endif %}
+      <span>{{ item.label }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+</aside>
+{%- endmacro %}
+
+{% macro navbar(title, right_html='') -%}
+<nav class="gc-ds-navbar">
+  <div class="gc-ds-navbar__title">{{ title }}</div>
+  {% if right_html %}<div class="gc-ds-navbar__right">{{ right_html|safe }}</div>{% endif %}
+</nav>
+{%- endmacro %}
+
+{% macro table(headers=[]) -%}
+<div class="gc-ds-table-wrap">
+  <table class="gc-ds-table">
+    {% if headers %}
+    <thead><tr>{% for header in headers %}<th>{{ header }}</th>{% endfor %}</tr></thead>
+    {% endif %}
+    <tbody>{{ caller() }}</tbody>
+  </table>
+</div>
+{%- endmacro %}
+
+{% macro dropdown(label, items=[], icon='chevron-down') -%}
+<div class="gc-ds-dropdown">
+  <button class="gc-ds-button" type="button" data-gc-ds-dropdown>
+    {{ label }} <i data-lucide="{{ icon }}"></i>
+  </button>
+  <div class="gc-ds-dropdown__menu" hidden>
+    {% for item in items %}
+    <a class="gc-ds-dropdown__item" href="{{ item.href }}">{{ item.label }}</a>
+    {% endfor %}
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro modal(id, title) -%}
+<div class="gc-ds-modal-backdrop" id="{{ id }}" hidden>
+  <section class="gc-ds-modal" role="dialog" aria-modal="true" aria-labelledby="{{ id }}-title">
+    <h2 class="gc-ds-modal__title" id="{{ id }}-title">{{ title }}</h2>
+    <div class="gc-ds-modal__body">{{ caller() }}</div>
+  </section>
+</div>
+{%- endmacro %}
+
+{% macro toast(message, variant='info') -%}
+<div class="gc-ds-toast gc-ds-toast--{{ variant }}">{{ message }}</div>
+{%- endmacro %}

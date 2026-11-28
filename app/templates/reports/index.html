@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block page_title %}Calibration Reports{% endblock %}
+
+{% block content %}
+<div class="ds-page reports-page">
+  <div class="ds-page-head">
+    <div>
+      <p class="ds-eyebrow">Reports</p>
+      <h1>Approved Calibration Certificates</h1>
+      <p class="ds-page-copy">Download approved certificate outputs in Excel and PDF using the uploaded instrument format.</p>
+    </div>
+    <div class="ds-page-actions">
+      {% if current_user.has_permission('manage_settings') %}
+      <a href="{{ url_for('reports.upload_format') }}" class="ds-button"><i data-lucide="upload"></i>Upload Format</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="ds-table-wrap">
+    <table class="ds-table">
+      <thead>
+        <tr>
+          <th>SRC No.</th>
+          <th>Instrument</th>
+          <th>Customer</th>
+          <th>Certificate No.</th>
+          <th>Calibration Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inst in instruments %}
+        <tr>
+          <td><strong>{{ inst.src_no }}</strong></td>
+          <td>{{ inst.instrument_name }}<br><span class="muted">{{ inst.make }} {{ inst.model }}</span></td>
+          <td>{{ inst.customer_name }}</td>
+          <td>{{ inst.calibration_record.certificate_no or '-' }}</td>
+          <td>{{ inst.calibration_record.date_of_calibration.strftime('%d/%m/%Y') if inst.calibration_record.date_of_calibration else '-' }}</td>
+          <td class="report-actions">
+            <a href="{{ url_for('reports.download_excel', instrument_id=inst.id) }}" class="ds-button"><i data-lucide="file-spreadsheet"></i>Excel</a>
+            <a href="{{ url_for('reports.download_pdf', instrument_id=inst.id) }}" class="ds-button primary"><i data-lucide="download"></i>PDF</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="ds-empty">No approved certificates available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.reports-page{display:grid;gap:18px}.muted{color:#64748b;font-size:12px}.report-actions{display:flex;gap:8px;flex-wrap:wrap}.report-actions .ds-button svg{width:16px;height:16px}
+</style>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block page_title %}Master Trace Barcode{% endblock %}
+{% block content %}
+<div class="barcode-page">
+  <div class="toolbar no-print"><a class="btn secondary" href="{{ url_for('master_track.index') }}">Back</a><button class="btn primary" onclick="window.print()">Print</button></div>
+  <div class="barcode-label">
+    <div class="label-head"><strong>GLOBAL CALIBRATION</strong><span>{{ track.location_company_name or 'Master Trace' }}</span></div>
+    <div class="barcode-box">{{ barcode_svg|safe }}</div>
+    <div class="barcode-number">{{ barcode_no }}</div>
+    <div class="label-grid">
+      <span>Master</span><strong>{{ track.master_instrument_name }}</strong>
+      <span>Asset Code</span><strong>{{ track.hnc_code or '-' }}</strong>
+      <span>Location</span><strong>{{ track.location_company_name or '-' }}</strong>
+      <span>Engineer</span><strong>{{ track.engineer_name or '-' }}</strong>
+      <span>Status</span><strong>{{ 'RECEIVED' if track.is_received else 'OUT' }}</strong>
+    </div>
+    <div class="label-footer">Scan to identify master instrument tracking</div>
+  </div>
+  <div class="scan-data no-print"><label>Scan Data</label><textarea readonly>{{ barcode_payload }}</textarea></div>
+</div>
+{% endblock %}
+{% block extra_css %}
+<style>
+.barcode-page{max-width:760px;margin:0 auto;padding:18px}.toolbar{display:flex;justify-content:flex-end;gap:10px;margin-bottom:18px}.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;text-decoration:none;cursor:pointer}.primary{background:#007aff;color:#fff}.secondary{background:#eef1f5;color:#1d2939}.barcode-label{width:340px;min-height:190px;border:1px solid #111;padding:10px;background:#fff;color:#111;font-family:Arial,sans-serif}.label-head{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #111;padding-bottom:4px;font-size:11px}.label-head span{font-size:10px;text-align:right;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.barcode-box{display:flex;justify-content:center;margin:8px 0 4px}.barcode-svg{max-width:100%;height:58px}.barcode-number{text-align:center;font-size:10px;font-weight:700;letter-spacing:.04em;margin-bottom:6px}.label-grid{display:grid;grid-template-columns:75px 1fr;gap:2px 8px;font-size:10px;line-height:1.25}.label-grid span{color:#444}.label-grid strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.label-footer{border-top:1px solid #111;margin-top:7px;padding-top:4px;font-size:9px;text-align:center;font-weight:700}.scan-data{margin-top:18px}.scan-data textarea{width:100%;min-height:90px;border:1px solid #d0d5dd;border-radius:8px;padding:10px;font:12px Consolas,monospace}@media print{body{background:#fff}.no-print,.sidebar,.topbar,.app-header{display:none!important}.main-content,.content{margin:0!important;padding:0!important}.barcode-page{padding:0;margin:0}.barcode-label{page-break-inside:avoid;margin:0}}
+</style>
+{% endblock %}

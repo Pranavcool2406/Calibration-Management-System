@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% import "components/_ui.html" as ui %}
+
+{% block page_title %}Calibration Work Queue{% endblock %}
+
+{% block content %}
+<div class="ds-page calibration-page">
+  <div class="ds-page-head">
+    <div>
+      <p class="ds-eyebrow">Calibration</p>
+      <h1>Pending Calibration</h1>
+      <p class="ds-page-copy">SRC inward records automatically appear here with status PENDING CAL. Rejected records return here for correction and resubmission.</p>
+    </div>
+    <div class="ds-page-actions">
+      <a class="ds-button" href="{{ url_for('calibration.history') }}"><i data-lucide="history"></i>Calibration History</a>
+      {% if current_user.has_permission('view_master_sheet') %}<a class="ds-button" href="{{ url_for('master.index') }}"><i data-lucide="database"></i>Master Sheet</a>{% endif %}
+      {% if current_user.has_permission('view_approvals') %}<a class="ds-button" href="{{ url_for('calibration.approvals') }}"><i data-lucide="badge-check"></i>Approvals</a>{% endif %}
+      {% if current_user.has_permission('view_reports') %}<a class="ds-button" href="{{ url_for('reports.index') }}"><i data-lucide="file-text"></i>Reports</a>{% endif %}
+    </div>
+  </div>
+
+  <div class="ds-grid ds-grid-4 guide">
+    <div class="ds-card guide-card"><span>01</span><strong>Confirm UUC</strong><p>Check SRC identity, condition, range, least count, accuracy and customer details.</p></div>
+    <div class="ds-card guide-card"><span>02</span><strong>Select Masters</strong><p>Choose active traceable masters whose certificates remain valid on the calibration date.</p></div>
+    <div class="ds-card guide-card"><span>03</span><strong>Record Results</strong><p>Enter environmental conditions, method, dates and observations from the uploaded format.</p></div>
+    <div class="ds-card guide-card"><span>04</span><strong>Submit Review</strong><p>The system calculates conformity and routes the record to technical approval.</p></div>
+  </div>
+
+  <div class="ds-table-wrap">
+    <table class="ds-table">
+      <thead><tr><th>SRC / Job</th><th>Instrument</th><th>Customer</th><th>Asset / Serial</th><th>Range</th><th>Location</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for inst in instruments %}
+        <tr>
+          <td><strong>{{ inst.src_no }}</strong><br><span class="muted">{{ inst.job_no }}</span></td>
+          <td>{{ inst.instrument_name }}<br><span class="muted">{{ inst.make or '-' }} / {{ inst.model or '-' }}</span></td>
+          <td>{{ inst.customer_name }}</td>
+          <td>{{ inst.asset_code }}<br><span class="muted">{{ inst.serial_no or '-' }}</span></td>
+          <td>{{ inst.inst_range or '-' }}<br><span class="muted">LC {{ inst.least_count or inst.resolution or '-' }}</span></td>
+          <td>{{ inst.calibration_location or 'In Lab' }}</td>
+          <td>{{ ui.status_badge('DRAFT' if inst.calibration_record and inst.calibration_record.is_draft else inst.status) }}</td>
+          <td><a href="{{ url_for('calibration.enter', instrument_id=inst.id) }}" class="ds-button primary"><i data-lucide="pen-line"></i>{{ 'Resume Draft' if inst.calibration_record and inst.calibration_record.is_draft else ('Correct Data' if inst.status == 'REJECTED' else 'Start Calibration') }}</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="ds-empty">No instruments are waiting for calibration.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pagination and pagination.pages > 1 %}
+  <nav class="ds-pagination" aria-label="Calibration pages">
+    {% if pagination.has_prev %}<a class="ds-page-link" href="{{ url_for('calibration.index', page=pagination.prev_num) }}">Previous</a>{% endif %}
+    {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+      {% if page_num %}<a class="ds-page-link {{ 'active' if page_num == pagination.page else '' }}" href="{{ url_for('calibration.index', page=page_num) }}">{{ page_num }}</a>{% else %}<span class="ds-page-gap">...</span>{% endif %}
+    {% endfor %}
+    {% if pagination.has_next %}<a class="ds-page-link" href="{{ url_for('calibration.index', page=pagination.next_num) }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.calibration-page{display:grid;gap:18px}.guide-card{padding:20px}.guide-card span{display:inline-flex;margin-bottom:18px;color:#94a3b8;font-size:12px;font-weight:800}.guide-card strong{display:block;color:#0f172a;font-size:15px;margin-bottom:7px}.guide-card p{margin:0;color:#64748b;font-size:13px;line-height:1.6}.muted{color:#64748b;font-size:12px}.ds-pagination{display:flex;align-items:center;justify-content:flex-end;gap:6px}.ds-page-link,.ds-page-gap{min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;border:1px solid #eef2f7;border-radius:9px;background:#fff;color:#475569;text-decoration:none;font-size:12px;font-weight:700}.ds-page-link.active{background:#17365D;color:#fff;border-color:#17365D}.ds-page-link:hover{background:#f8fafc;color:#0f172a}
+</style>
+{% endblock %}

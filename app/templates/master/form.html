@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% block page_title %}{{ 'Edit' if instrument else 'Add' }} Master Instrument{% endblock %}
+{% block content %}
+
+<style>
+    /* 🎨 iOS Light Theme Variables */
+    :root {
+        --primary-blue: #007AFF;
+        --accent-blue: #0A84FF;
+        --bg-color: #F5F5F7;
+        --card-bg: #FFFFFF;
+        --secondary-bg: #EFEFF4;
+        --text-primary: #000000;
+        --text-secondary: #6E6E73;
+        --text-muted: #8E8E93;
+        --input-border: #D1D1D6;
+        --glass-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    /* 📐 Layout & Typography */
+    .form-container {
+        font-family: -apple-system, BlinkMacSystemFont, "San Francisco", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        display: flex;
+        justify-content: center;
+        padding: 40px 24px;
+        min-height: 100vh;
+        box-sizing: border-box;
+    }
+
+    .form-card {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 32px;
+        width: 100%;
+        max-width: 1100px;
+        box-shadow: var(--glass-shadow);
+    }
+
+    .form-card h2 {
+        font-size: 28px;
+        font-weight: 600;
+        margin-top: 0;
+        margin-bottom: 24px;
+        letter-spacing: -0.5px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .form-card h2 i {
+        color: var(--primary-blue);
+    }
+
+    /* 🧊 Grid Layout for Inputs */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    @media (min-width: 600px) {
+        .form-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        /* Make the Remarks textarea span both columns */
+        .form-group.full-width {
+            grid-column: 1 / -1; 
+        }
+    }
+
+    .form-group > label {
+        display: block;
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+        font-weight: 500;
+        padding-left: 4px;
+    }
+
+    /* Input & Select Fields */
+    input[type="text"], 
+    input[type="date"],
+    input[type="number"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--input-border);
+        background-color: transparent;
+        font-size: 16px;
+        font-family: inherit;
+        color: var(--text-primary);
+        box-sizing: border-box;
+        transition: all 0.25s ease-in-out;
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    input:focus, 
+    textarea:focus,
+    select:focus {
+        border-color: var(--primary-blue);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
+    }
+
+    /* Custom iOS Select Dropdown Chevron */
+    select {
+        -webkit-appearance: none;
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236E6E73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        background-size: 16px;
+        padding-right: 40px;
+        cursor: pointer;
+    }
+
+    /* 🚀 Buttons */
+    .form-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 32px;
+    }
+
+    .btn-primary, 
+    .btn-secondary {
+        flex: 1;
+        padding: 14px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 500;
+        text-align: center;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        box-sizing: border-box;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: var(--primary-blue);
+        color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+        background: var(--accent-blue);
+        transform: scale(0.98);
+    }
+
+    .btn-secondary {
+        background: var(--secondary-bg);
+        color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+        background: #E5E5EA;
+        transform: scale(0.98);
+    }
+</style>
+
+<div class="form-container">
+    <div class="form-card">
+        <h2><i data-lucide="microscope"></i> {{ 'Edit' if instrument else 'Add' }} Master Instrument</h2>
+        <form method="POST">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Instrument No. *</label>
+                    <input type="text" name="instrument_no" value="{{ instrument.instrument_no if instrument else '' }}" placeholder="e.g. GCP-047" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Instrument Name *</label>
+                    <input type="text" name="instrument_name" value="{{ instrument.instrument_name if instrument else '' }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Make</label>
+                    <input type="text" name="make" value="{{ instrument.make if instrument else '' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label>Model</label>
+                    <input type="text" name="model" value="{{ instrument.model if instrument else '' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label>Asset Code *</label>
+                    <input type="text" name="asset_code" value="{{ instrument.asset_code if instrument else '' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Serial No.</label>
+                    <input type="text" name="serial_no" value="{{ instrument.serial_no if instrument else '' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label>Certificate No. *</label>
+                    <input type="text" name="certificate_no" value="{{ instrument.certificate_no if instrument else '' }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Calibrated By (Lab)</label>
+                    <input type="text" name="calibrated_by" value="{{ instrument.calibrated_by if instrument else '' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label>Calibration Due Date *</label>
+                    <input type="date" name="suggested_due_date" value="{{ instrument.suggested_due_date.strftime('%Y-%m-%d') if instrument and instrument.suggested_due_date else '' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Calibration Date</label>
+                    <input type="date" name="calibration_date" value="{{ instrument.calibration_date.strftime('%Y-%m-%d') if instrument and instrument.calibration_date else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Measurement Range</label>
+                    <input type="text" name="measurement_range" value="{{ instrument.measurement_range if instrument else '' }}" placeholder="e.g. 0 to 16 bar">
+                </div>
+
+                <div class="form-group">
+                    <label>Resolution / Least Count</label>
+                    <input type="text" name="resolution" value="{{ instrument.resolution if instrument else '' }}" placeholder="e.g. 0.001 bar">
+                </div>
+
+                <div class="form-group">
+                    <label>Accuracy</label>
+                    <input type="text" name="accuracy" value="{{ instrument.accuracy if instrument else '' }}" placeholder="e.g. 0.05% FS">
+                </div>
+
+                <div class="form-group">
+                    <label>Unit</label>
+                    <input type="text" name="unit" value="{{ instrument.unit if instrument else '' }}" placeholder="bar">
+                </div>
+
+                <div class="form-group">
+                    <label>Expanded Uncertainty (k=2)</label>
+                    <input type="number" step="any" min="0" name="expanded_uncertainty" value="{{ instrument.expanded_uncertainty if instrument and instrument.expanded_uncertainty is not none else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Discipline</label>
+                    <select name="discipline" required>
+                        <option value="">— Select —</option>
+                        <option value="Electro-Technical" {% if instrument and instrument.discipline == 'Electro-Technical' %}selected{% endif %}>Electro-Technical</option>
+                        <option value="Mechanical" {% if instrument and instrument.discipline == 'Mechanical' %}selected{% endif %}>Mechanical</option>
+                        <option value="Thermal" {% if instrument and instrument.discipline == 'Thermal' %}selected{% endif %}>Thermal</option>
+                        <option value="Pressure" {% if instrument and instrument.discipline == 'Pressure' %}selected{% endif %}>Pressure</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="NABL" {% if instrument and instrument.status == 'NABL' %}selected{% endif %}>NABL</option>
+                        <option value="Non-NABL" {% if instrument and instrument.status == 'Non-NABL' %}selected{% endif %}>Non-NABL</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="justify-content:flex-end">
+                    <label style="display:flex;align-items:center;gap:10px;min-height:44px;margin:0">
+                        <input type="checkbox" name="is_active" style="width:18px;height:18px" {% if not instrument or instrument.is_active %}checked{% endif %}>
+                        Active and available for calibration
+                    </label>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Remarks</label>
+                    <textarea name="remarks" rows="2" placeholder="Add any additional notes here...">{{ instrument.remarks if instrument else '' }}</textarea>
+                </div>
+            </div>
+            
+            <div class="form-buttons">
+                <button type="submit" class="btn-primary"><i data-lucide="save"></i> Save</button>
+                <a href="{{ url_for('master.index') }}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

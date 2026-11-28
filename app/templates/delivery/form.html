@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block page_title %}{{ 'Edit' if is_edit else 'Create' }} Delivery Challan{% endblock %}
+{% block content %}
+<form class="dc-form" method="post" action="{{ url_for('delivery.edit', id=challan.id) if is_edit else url_for('delivery.new') }}">
+  <div class="dc-head">
+    <div>
+      <h2>{{ 'Edit' if is_edit else 'Create' }} Delivery Challan</h2>
+      <p class="muted">Fill challan details and add item rows for PDF generation.</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn-secondary" href="{{ url_for('delivery.index') }}">Back</a>
+      <button class="btn-primary" type="submit"><i data-lucide="save"></i> {{ 'Update Challan' if is_edit else 'Generate Challan' }}</button>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-grid">
+      <div>
+        <label>Challan No.</label>
+        <input type="text" name="challan_no" value="{{ challan_no }}" required>
+      </div>
+      <div>
+        <label>Date</label>
+        <input type="date" name="challan_date" value="{{ today }}" required>
+      </div>
+      <div>
+        <label>Purpose</label>
+        <input type="text" name="purpose" value="{{ challan.purpose if is_edit else '' }}" placeholder="Delivery / return / repair">
+      </div>
+      <div>
+        <label>Challan Type</label>
+        <select name="challan_type">
+          <option value="Returnable" {{ 'selected' if is_edit and challan.challan_type == 'Returnable' else '' }}>Returnable</option>
+          <option value="Non Returnable" {{ 'selected' if is_edit and challan.challan_type == 'Non Returnable' else '' }}>Non Returnable</option>
+        </select>
+      </div>
+      <div class="span-2">
+        <label>M/s Customer Name</label>
+        <input id="customerName" type="text" name="customer_name" value="{{ challan.customer_name if is_edit else '' }}" placeholder="Customer / company name" required autocomplete="off">
+        <small class="muted">Select instruments below after entering the customer name.</small>
+      </div>
+      <div class="span-2">
+        <label>Customer Address</label>
+      <textarea name="customer_address" rows="2" placeholder="Customer address">{{ challan.customer_address if is_edit else '' }}</textarea>
+      </div>
+      <div>
+        <label>Receiver Name</label>
+        <input type="text" name="receiver_name" value="{{ challan.receiver_name if is_edit else '' }}">
+      </div>
+      <div>
+        <label>Prepared By</label>
+        <input type="text" name="prepared_by" value="{{ challan.prepared_by if is_edit else (current_user.full_name or current_user.username) }}">
+      </div>
+      <div>
+        <label>Checked & Issued By</label>
+        <input type="text" name="issued_by" value="{{ challan.issued_by if is_edit else '' }}">
+      </div>
+      <div>
+        <label>Notes</label>
+        <input type="text" name="notes" value="{{ challan.notes if is_edit else '' }}">
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="section-head">
+      <div>
+        <h3>Item Details</h3>
+        <p class="muted">Add one row per item shown in the challan table.</p>
+      </div>
+      <button class="btn-secondary" type="button" id="addRow"><i data-lucide="plus"></i> Add Row</button>
+    </div>
+    <div class="items-table-wrap">
+      <table class="items-table" id="itemsTable">
+        <thead>
+          {% for item in (challan.items if is_edit else [None]) %}
+          <tr>
+            <th>Sr. No.</th>
+            <th>Asset Code / Serial No.</th>
+            <th>Instrument From SRC Inward</th>
+            <th>Item's Particulars</th>
+            <th>Quantity</th>
+            <th>Remarks</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="sr">1</td>
+            <td><input type="text" name="asset_serial[]" class="asset-input"></td>
+            <td>
+              <select name="instrument_id[]" class="instrument-select">
+                <option value="">Select Instrument (choose customer first)</option>
+                {% for inst in src_instruments %}
+                <option value="{{ inst.id }}"
+                        data-asset="{{ inst.serial_no or '' }}"
+                        data-name="{{ inst.instrument_name or '' }}"
+                        data-customer="{{ inst.customer_name or '' }}">
+                  {{ inst.instrument_name }} | {{ inst.src_no }} / {{ inst.job_no }} | {{ inst.customer_name }}
+                </option>
+                {% endfor %}
+              </select>
+            </td>
+            <td><textarea name="particulars[]" rows="2" class="particulars-input" {% if not is_edit %}readonly{% endif %} required placeholder="Asset code and instrument name will be filled automatically">{{ item.particulars if is_edit else '' }}</textarea></td>
+            <td><input type="text" name="quantity[]" value="{{ item.quantity if is_edit else '1' }}"></td>
+            <td><textarea name="remarks[]" rows="2">{{ item.remarks if is_edit else '' }}</textarea></td>
+            <td><button class="remove-row" type="button" title="Remove row"><i data-lucide="trash-2"></i></button></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.dc-form{display:flex;flex-direction:column;gap:22px}.dc-head,.section-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.dc-head h2,.section-head h3{margin:0}.muted{color:#64748b}.head-actions{display:flex;gap:12px}.form-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:20px;box-shadow:0 12px 34px rgba(15,23,42,.08)}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.span-2{grid-column:span 2}.form-grid label{display:block;font-weight:800;font-size:12px;text-transform:uppercase;color:#475569;margin-bottom:8px}.form-grid input,.form-grid select,.form-grid textarea,.items-table input,.items-table select,.items-table textarea{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px;background:#fff}.form-grid input,.form-grid select,.items-table select,.items-table input{height:42px}.btn-primary,.btn-secondary{display:inline-flex;align-items:center;gap:8px;border:0;text-decoration:none;padding:11px 16px;font-weight:800}.items-table-wrap{overflow-x:auto}.items-table{width:100%;min-width:1120px;border-collapse:separate;border-spacing:0}.items-table th{background:#f8fafc;color:#64748b;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:12px;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0}.items-table th:first-child{border-left:1px solid #e2e8f0;border-top-left-radius:12px}.items-table th:last-child{border-right:1px solid #e2e8f0;border-top-right-radius:12px}.items-table td{border-bottom:1px solid #e2e8f0;padding:10px;vertical-align:top}.items-table td:first-child{border-left:1px solid #e2e8f0}.items-table td:last-child{border-right:1px solid #e2e8f0}.items-table .sr{width:80px;text-align:center;font-weight:800;padding-top:22px}.remove-row{height:38px;width:38px;border:0;border-radius:10px;background:#fee2e2;color:#dc2626;cursor:pointer}@media(max-width:920px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.span-2{grid-column:span 2}}@media(max-width:640px){.dc-head,.section-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.span-2{grid-column:span 1}}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const table = document.querySelector('#itemsTable tbody');
+  function renumber(){ table.querySelectorAll('tr').forEach((row, i) => row.querySelector('.sr').textContent = i + 1); }
+  function bindInstrument(row){
+    const select = row.querySelector('.instrument-select');
+    const assetInput = row.querySelector('.asset-input');
+    if (!select || select.dataset.bound === '1') return;
+    select.dataset.bound = '1';
+    select.addEventListener('change', function(){
+      const option = select.selectedOptions[0];
+      const assetInput = row.querySelector('.asset-input');
+      const particular = row.querySelector('textarea[name="particulars[]"]');
+      if (assetInput && option && option.dataset.asset && !assetInput.value) assetInput.value = option.dataset.asset;
+      if (particular && option && option.value) {
+        const asset = assetInput && assetInput.value ? assetInput.value : (option.dataset.asset || '');
+        particular.value = [asset, option.dataset.name || ''].filter(Boolean).join(' | ');
+      }
+    });
+    if (assetInput) assetInput.addEventListener('input', function(){
+      const option = select.selectedOptions[0];
+      const particular = row.querySelector('.particulars-input');
+      if (particular && option && option.value) particular.value = [assetInput.value.trim(), option.dataset.name || ''].filter(Boolean).join(' | ');
+    });
+  }
+  const customer = document.getElementById('customerName');
+  function normalize(value){ return String(value || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+  function filterInstruments(){
+    const wanted = normalize(customer.value);
+    table.querySelectorAll('.instrument-select').forEach(select => {
+      const current = select.value;
+      let currentStillVisible = false;
+      [...select.options].forEach((option, index) => {
+        if (!index) return;
+        const matches = wanted && normalize(option.dataset.customer) === wanted;
+        option.hidden = !matches;
+        if (option.value === current && matches) currentStillVisible = true;
+      });
+      if (!currentStillVisible) {
+        select.value = '';
+        const particular = select.closest('tr').querySelector('.particulars-input');
+        if (particular) particular.value = '';
+      }
+    });
+  }
+  customer.addEventListener('input', filterInstruments);
+  customer.addEventListener('change', filterInstruments);
+  table.querySelectorAll('tr').forEach(bindInstrument);
+  document.getElementById('addRow').addEventListener('click', function(){
+    const row = table.querySelector('tr').cloneNode(true);
+    row.querySelectorAll('input, textarea').forEach(el => { el.value = el.name === 'quantity[]' ? '1' : ''; });
+    row.querySelectorAll('select').forEach(el => { el.selectedIndex = 0; el.dataset.bound = ''; });
+    table.appendChild(row);
+    bindInstrument(row);
+    filterInstruments();
+    renumber();
+  });
+  table.addEventListener('click', function(e){
+    const btn = e.target.closest('.remove-row');
+    if (!btn) return;
+    if (table.querySelectorAll('tr').length === 1) {
+      table.querySelectorAll('input, textarea').forEach(el => { el.value = el.name === 'quantity[]' ? '1' : ''; });
+      return;
+    }
+    btn.closest('tr').remove();
+    renumber();
+  });
+})();
+</script>
+{% endblock %}

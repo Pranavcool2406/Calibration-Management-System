@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block page_title %}Groups{% endblock %}
+{% block content %}
+
+<style>
+    /* 🎨 iOS Light Theme Variables */
+    :root {
+        --primary-blue: #007AFF;
+        --accent-blue: #0A84FF;
+        --bg-color: #F5F5F7;
+        --card-bg: #FFFFFF;
+        --secondary-bg: #EFEFF4;
+        --text-primary: #000000;
+        --text-secondary: #6E6E73;
+        --text-muted: #8E8E93;
+        --input-border: #D1D1D6;
+        --success: #34C759;
+        --danger: #FF3B30;
+        --glass-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    /* 📐 Layout & Typography */
+    .groups-container {
+        font-family: -apple-system, BlinkMacSystemFont, "San Francisco", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        padding: 40px 24px;
+        min-height: 100vh;
+        box-sizing: border-box;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* 🏷️ Header Section */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+
+    .page-header h2 {
+        font-size: 28px;
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: -0.5px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .page-header h2 i {
+        color: var(--primary-blue);
+    }
+
+    .btn-primary {
+        background: var(--primary-blue);
+        color: #FFFFFF;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease-in-out;
+        border: none;
+    }
+
+    .btn-primary:hover {
+        background: var(--accent-blue);
+        transform: scale(0.98);
+    }
+
+    /* 🧊 Table Card & Data Table */
+    .table-card {
+        background: var(--card-bg);
+        border-radius: 16px;
+        box-shadow: var(--glass-shadow);
+        overflow-x: auto;
+        border: 1px solid var(--input-border);
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .data-table th {
+        background-color: var(--bg-color);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--input-border);
+    }
+
+    .data-table td {
+        padding: 16px;
+        font-size: 15px;
+        border-bottom: 1px solid var(--secondary-bg);
+        vertical-align: middle;
+    }
+
+    .data-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* 🏷️ Status Badges */
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-badge.active {
+        background: rgba(52, 199, 89, 0.15);
+        color: #248A3D;
+    }
+
+    .status-badge.inactive {
+        background: var(--secondary-bg);
+        color: var(--text-secondary);
+    }
+
+    /* ⚙️ Action Buttons */
+    .actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-icon {
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        font-size: 16px;
+        cursor: pointer;
+        transition: color 0.2s ease, transform 0.2s ease;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+    }
+
+    .btn-icon:hover {
+        color: var(--primary-blue);
+        transform: scale(1.1);
+    }
+
+    .btn-icon.delete:hover {
+        color: var(--danger);
+    }
+</style>
+
+<div class="groups-container">
+    <div class="page-header">
+        <h2><i data-lucide="users-round"></i> User Groups</h2>
+        {% if current_user.has_permission('manage_groups') %}
+            <a href="{{ url_for('groups.create') }}" class="btn-primary">
+                <i data-lucide="plus-circle"></i> New Group
+            </a>
+        {% endif %}
+    </div>
+    <div class="table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Members</th>
+                    <th>Active</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for group in groups %}
+                <tr>
+                    <td><strong>{{ group.name }}</strong></td>
+                    <td>{{ group.description or '—' }}</td>
+                    <td>{{ group.users|length }}</td>
+                    <td>
+                        <span class="status-badge {{ 'active' if group.is_active else 'inactive' }}">
+                            {{ 'Active' if group.is_active else 'Inactive' }}
+                        </span>
+                    </td>
+                    <td class="actions">
+                        <a href="{{ url_for('groups.edit', group_id=group.id) }}" class="btn-icon" title="Edit">
+                            <i data-lucide="pencil"></i>
+                        </a>
+                        {% if group.name != 'SuperAdmin' and current_user.has_permission('manage_groups') %}
+                        <button class="btn-icon delete" onclick="deleteGroup({{ group.id }})" title="Delete">
+                            <i data-lucide="trash-2"></i>
+                        </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function deleteGroup(id) {
+    const runDelete = () => fetch(`/groups/${id}/delete`, { method: 'POST' })
+        .then(() => location.reload())
+        .catch(() => location.reload());
+    if (window.cmsConfirm) {
+        window.cmsConfirm('Delete this group?').then(ok => { if (ok) runDelete(); });
+    } else {
+        runDelete();
+    }
+}
+</script>
+{% endblock %}

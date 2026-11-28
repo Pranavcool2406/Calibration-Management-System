@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block page_title %}{{ 'All Instruments' if show_instruments else 'Dashboard' }}{% endblock %}
+
+{% block content %}
+{% if show_instruments %}
+<div class="dashboard-enterprise instrument-directory">
+  <section class="ds-card directory-head">
+    <div>
+      <p class="eyebrow">Register</p>
+      <h1>All Instruments</h1>
+      <p class="hero-copy">Search and filter the live instrument register. Select any row to open the SRC record.</p>
+    </div>
+    <a class="soft-link" href="{{ url_for('dashboard.index') }}"><i data-lucide="arrow-left"></i>Back to Dashboard</a>
+  </section>
+
+  <section class="ds-card">
+    <form class="filter-grid" method="GET" id="instrumentSearchForm">
+      <input type="hidden" name="show_instruments" value="1">
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="Search instrument, SRC, job, ID, serial, customer, model, manufacturer">
+      <select name="status">
+        <option value="">All Status</option>
+        {% for value in ['PENDING_CAL','CAL_DONE','APPROVED','REJECTED','INWARD'] %}
+        <option value="{{ value }}" {{ 'selected' if filters.status == value else '' }}>{{ value.replace('_',' ') }}</option>
+        {% endfor %}
+      </select>
+      <select name="location">
+        <option value="">All Locations</option>
+        {% for value in ['In Lab','On Site','Third Party'] %}
+        <option value="{{ value }}" {{ 'selected' if filters.location == value else '' }}>{{ value }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit"><i data-lucide="search"></i>Search</button>
+      <a href="{{ url_for('dashboard.index', show_instruments=1) }}">Clear</a>
+    </form>
+    <div class="search-hint"><i data-lucide="clock-3"></i> Search runs after typing stops for 3 seconds.</div>
+    <div class="ds-table-wrap table-scroll">
+      <table class="ds-table mini-table clickable-table">
+        <thead><tr><th>SRC / Job</th><th>Instrument</th><th>Customer</th><th>Serial / ID</th><th>Certificate No.</th><th>Cal. Date</th><th>Due Date</th><th>ULR No.</th><th>Location</th><th>Delivery Challan No.</th><th>Challan Date</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for inst in all_instruments %}
+          <tr onclick="window.location='{{ url_for('src.edit', id=inst.id) }}'">
+            <td><strong>{{ inst.src_no }}</strong><br><span class="text-muted">{{ inst.job_no }}</span></td>
+            <td>{{ inst.instrument_name }}<br><span class="text-muted">{{ inst.make or '-' }} {{ inst.model or '' }}</span></td>
+            <td>{{ inst.customer_name }}</td>
+            <td>{{ inst.serial_no or '-' }}<br><span class="text-muted">{{ inst.asset_code }}</span></td>
+            <td>{{ inst.calibration_record.certificate_no if inst.calibration_record and inst.calibration_record.certificate_no else '-' }}</td>
+            <td>{{ inst.calibration_record.date_of_calibration.strftime('%d/%m/%Y') if inst.calibration_record and inst.calibration_record.date_of_calibration else '-' }}</td>
+            <td>{{ inst.calibration_record.suggested_due_date.strftime('%d/%m/%Y') if inst.calibration_record and inst.calibration_record.suggested_due_date else '-' }}</td>
+            <td>{{ inst.calibration_record.ulr_no if inst.calibration_record and inst.calibration_record.ulr_no else '-' }}</td>
+            <td>{{ inst.calibration_location or '-' }}</td>
+            {% set challan = delivery_by_instrument.get(inst.id) %}
+            <td>{{ challan.challan_no if challan else '-' }}</td>
+            <td>{{ challan.challan_date.strftime('%d/%m/%Y') if challan else '-' }}</td>
+            <td><span class="status-badge status-{{ inst.status.lower() }}">{{ inst.status.replace('_',' ') }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="12" class="empty">No instruments found for selected filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if pagination and pagination.total %}
+    <div class="instrument-pagination-meta"><span>Showing {{ pagination.first }}-{{ pagination.last }} of {{ pagination.total }} instruments</span><label>Rows per page <select form="instrumentSearchForm" name="per_page" onchange="this.form.submit()">{% for size in [15, 30, 50, 100] %}<option value="{{ size }}" {{ 'selected' if per_page == size else '' }}>{{ size }}</option>{% endfor %}</select></label></div>
+    {% if pagination.pages > 1 %}<nav class="ds-pagination" aria-label="All instrument pages">{% if pagination.has_prev %}<a class="ds-page-link" href="{{ url_for('dashboard.index', show_instruments=1, page=pagination.prev_num, per_page=per_page, q=filters.q, status=filters.status, location=filters.location) }}">Previous</a>{% endif %}{% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}{% if page_num %}<a class="ds-page-link {{ 'active' if page_num == pagination.page else '' }}" href="{{ url_for('dashboard.index', show_instruments=1, page=page_num, per_page=per_page, q=filters.q, status=filters.status, location=filters.location) }}">{{ page_num }}</a>{% else %}<span class="ds-page-gap">...</span>{% endif %}{% endfor %}{% if pagination.has_next %}<a class="ds-page-link" href="{{ url_for('dashboard.index', show_instruments=1, page=pagination.next_num, per_page=per_page, q=filters.q, status=filters.status, location=filters.location) }}">Next</a>{% endif %}</nav>{% endif %}
+    {% endif %}
+  </section>
+</div>
+{% else %}
+<div class="dashboard-enterprise">
+  <section class="ds-card dashboard-hero">
+    <div>
+      <p class="eyebrow">Calibration Operations</p>
+      <h1>Welcome back, {{ welcome_name }}</h1>
+      <p class="hero-copy">Track inward instruments, calibration progress, approvals, and upcoming due dates from one operational workspace.</p>
+    </div>
+    <div class="hero-status">
+      <span>NABL Accredited</span>
+      <strong>ISO/IEC 17025</strong>
+    </div>
+  </section>
+
+  <section class="metric-strip">
+    <a class="metric-tile blue" href="{{ url_for('dashboard.index', show_instruments=1) }}">
+      <span class="metric-icon"><i data-lucide="gauge"></i></span>
+      <span class="metric-body"><small>Total Instruments</small><strong>{{ total_instruments }}</strong><em>Updated just now</em></span>
+    </a>
+    <a class="metric-tile amber" href="{{ url_for('dashboard.index', show_instruments=1, status='PENDING_CAL') }}">
+      <span class="metric-icon"><i data-lucide="timer"></i></span>
+      <span class="metric-body"><small>Pending Calibration</small><strong>{{ pending_cal }}</strong><em>Needs attention</em></span>
+    </a>
+    <a class="metric-tile cyan" href="{{ url_for('calibration.approvals') }}">
+      <span class="metric-icon"><i data-lucide="clipboard-check"></i></span>
+      <span class="metric-body"><small>Pending Approval</small><strong>{{ calibration_done }}</strong><em>Ready for review</em></span>
+    </a>
+    <a class="metric-tile green" href="{{ url_for('reports.index') }}">
+      <span class="metric-icon"><i data-lucide="file-check-2"></i></span>
+      <span class="metric-body"><small>Recent Certificates</small><strong>{{ approved }}</strong><em>Ready reports</em></span>
+    </a>
+  </section>
+
+  <section class="dashboard-workspace">
+    <div class="ds-card dash-panel urgent-panel panel-cyan">
+      <div class="panel-head"><div><p class="eyebrow">Queue</p><h2><i data-lucide="badge-check"></i> Pending Approval</h2></div></div>
+      <a class="focus-count" href="{{ url_for('calibration.approvals') }}"><strong>{{ calibration_done }}</strong><span>certificates waiting review</span></a>
+      <a class="mini-action" href="{{ url_for('calibration.approvals') }}">Open Approval Queue <i data-lucide="arrow-right"></i></a>
+    </div>
+
+    <div class="ds-card dash-panel panel-blue">
+      <div class="panel-head">
+        <div><p class="eyebrow">SRC</p><h2><i data-lucide="package-plus"></i> Recent SRC</h2></div>
+        <a href="{{ url_for('src.index') }}" class="panel-link">All <i data-lucide="chevron-right"></i></a>
+      </div>
+      <div class="mini-list">
+        {% for inst in recent_inwards[:3] %}
+        <a href="{{ url_for('src.edit', id=inst.id) }}"><strong>{{ inst.src_no }}</strong><span>{{ inst.instrument_name or '-' }}</span><em>{{ inst.src_date.strftime('%d/%m/%y') if inst.src_date else '-' }}</em></a>
+        {% else %}
+        <div class="compact-empty"><i data-lucide="clipboard"></i><span>No SRC entries yet.</span></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="ds-card dash-panel panel-amber">
+      <div class="panel-head">
+        <div><p class="eyebrow">Calibration</p><h2><i data-lucide="waveform"></i> Recent Calibration</h2></div>
+        <a href="{{ url_for('calibration.history') }}" class="panel-link">History <i data-lucide="chevron-right"></i></a>
+      </div>
+      <div class="mini-list">
+        {% set cal_count = namespace(value=0) %}
+        {% for inst in recent_inwards if inst.status in ['CAL_DONE', 'APPROVED'] %}
+          {% if cal_count.value < 3 %}
+          {% set cal_count.value = cal_count.value + 1 %}
+          <a href="{{ url_for('calibration.view_record', instrument_id=inst.id) }}"><strong>{{ inst.instrument_name or '-' }}</strong><span>{{ inst.customer_name or '-' }}</span><em>{{ inst.status.replace('_',' ') }}</em></a>
+          {% endif %}
+        {% endfor %}
+        {% if cal_count.value == 0 %}
+        <div class="compact-empty"><i data-lucide="flask-conical"></i><span>No recent calibration completed.</span></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="ds-card dash-panel quick-panel panel-violet">
+      <div class="panel-head"><div><p class="eyebrow">Shortcuts</p><h2><i data-lucide="zap"></i> Quick Actions</h2></div></div>
+      <div class="quick-grid">
+        {% if current_user.has_permission('create_src_inward') %}<a href="{{ url_for('src.new') }}"><i data-lucide="plus-circle"></i><span>New SRC</span></a>{% endif %}
+        {% if current_user.has_permission('enter_calibration') %}<a href="{{ url_for('calibration.index') }}"><i data-lucide="wrench"></i><span>Calibration</span></a>{% endif %}
+        {% if current_user.has_permission('view_approvals') %}<a href="{{ url_for('calibration.approvals') }}"><i data-lucide="check-circle-2"></i><span>Approvals</span></a>{% endif %}
+        <a href="{{ url_for('reports.index') }}"><i data-lucide="download"></i><span>Reports</span></a>
+      </div>
+    </div>
+
+    <div class="ds-card dash-panel panel-green">
+      <div class="panel-head">
+        <div><p class="eyebrow">Certificates</p><h2><i data-lucide="file-badge"></i> Recent Certificates</h2></div>
+        <a href="{{ url_for('reports.index') }}" class="panel-link">Reports <i data-lucide="chevron-right"></i></a>
+      </div>
+      <div class="certificate-card">
+        <strong>{{ approved }}</strong>
+        <span>approved certificates ready for download</span>
+        <a href="{{ url_for('reports.index') }}">Download reports <i data-lucide="arrow-right"></i></a>
+      </div>
+    </div>
+
+    <div class="ds-card dash-panel panel-slate">
+      <div class="panel-head">
+        <div><p class="eyebrow">Audit</p><h2><i data-lucide="history"></i> Recent Audit</h2></div>
+      </div>
+      <div class="audit-list">
+        <div><span>Register checked</span><strong>{{ total_instruments }}</strong></div>
+        <div><span>Awaiting action</span><strong>{{ pending_cal + calibration_done }}</strong></div>
+        <div><span>Instruments out</span><strong>{{ instruments_out }}</strong></div>
+        <div><span>Approved records</span><strong>{{ approved }}</strong></div>
+      </div>
+    </div>
+
+    <div class="panel-span-2 ds-card dash-panel panel-indigo">
+      <div class="panel-head">
+        <div><p class="eyebrow">Reports</p><h2><i data-lucide="files"></i> Recent Reports</h2></div>
+        <a href="{{ url_for('reports.index') }}" class="panel-link">Open Reports <i data-lucide="chevron-right"></i></a>
+      </div>
+      <div class="report-row">
+        <a href="{{ url_for('dashboard.index', show_instruments=1, status='APPROVED') }}"><strong>{{ approved }}</strong><span>Approved report records</span></a>
+        <a href="{{ url_for('dashboard.index', show_instruments=1, status='CAL_DONE') }}"><strong>{{ calibration_done }}</strong><span>Reports waiting approval</span></a>
+        <a href="{{ url_for('calibration.history') }}"><strong>{{ on_site_completed }}</strong><span>Completed on-site jobs</span></a>
+      </div>
+    </div>
+
+    <div class="panel-span-full ds-card dash-panel panel-neutral">
+      <div class="panel-head">
+        <div><p class="eyebrow">Live Stream</p><h2><i data-lucide="activity"></i> Recent Activity</h2></div>
+        <a href="{{ url_for('src.index') }}" class="panel-link">View SRC <i data-lucide="chevron-right"></i></a>
+      </div>
+      <div class="activity-list activity-list-row">
+        {% for inst in recent_inwards[:4] %}
+        <a class="activity-item" href="{{ url_for('src.edit', id=inst.id) }}">
+          <span class="activity-dot status-{{ inst.status.lower() }}"></span>
+          <span><strong>{{ inst.instrument_name or 'Instrument' }}</strong><small>{{ inst.src_no }} / {{ inst.job_no }} · {{ inst.customer_name or '-' }}</small></span>
+          <em>{{ inst.status.replace('_',' ') }}</em>
+        </a>
+        {% else %}
+        <div class="compact-empty"><i data-lucide="inbox"></i><span>No recent activity recorded.</span></div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-enterprise{max-width:none;margin:0;display:grid;gap:14px}.dashboard-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 22px;background:linear-gradient(135deg,#fff 0%,#f3f8ff 100%)}.eyebrow{margin:0 0 6px;color:#64748b;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em}.dashboard-hero h1,.directory-head h1{margin:0;color:#0f172a;font-size:27px;line-height:1.15;font-weight:800}.hero-copy{margin:8px 0 0;color:#64748b;max-width:760px;font-size:14px;line-height:1.55}.hero-status{min-width:168px;border:1px solid #dbeafe;background:#eff6ff;border-radius:14px;padding:11px 14px;color:#1e3a8a}.hero-status span{display:block;font-size:12px;font-weight:700;color:#64748b}.hero-status strong{font-size:14px}.metric-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric-tile{height:58px;min-height:58px;display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid #eef2f7;border-radius:16px;background:#fff!important;color:#0f172a;text-decoration:none;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 18px rgba(15,23,42,.035);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}.metric-tile:hover{transform:translateY(-2px);border-color:#e2e8f0;box-shadow:0 2px 4px rgba(15,23,42,.05),0 14px 26px rgba(15,23,42,.055)}.metric-icon{width:32px;height:32px;display:grid;place-items:center;flex:0 0 32px;border-radius:10px;background:#f8fafc;color:#64748b}.metric-tile.blue .metric-icon{color:#2563eb}.metric-tile.amber .metric-icon{color:#b45309}.metric-tile.cyan .metric-icon{color:#0891b2}.metric-tile.green .metric-icon{color:#15803d}.metric-icon svg{width:19px;height:19px;stroke-width:2}.metric-body{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:end;column-gap:10px;min-width:0}.metric-tile small{grid-column:1/3;display:block;color:#64748b;font-size:11px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.metric-tile strong{display:block;color:#0f172a;font-size:24px;line-height:.95;font-weight:800;letter-spacing:0}.metric-tile em{display:block;align-self:center;color:#94a3b8;font-size:10px;font-style:normal;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dashboard-workspace{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-auto-rows:minmax(180px,auto);gap:14px}.dash-panel{padding:16px!important;display:flex;flex-direction:column;min-height:0}.panel-span-2{grid-column:span 2}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.panel-head h2{display:flex;align-items:center;gap:8px;margin:0;color:#0f172a;font-size:16px;font-weight:800}.panel-head h2 svg{width:18px;height:18px;color:#64748b}.panel-link,.mini-action{display:inline-flex;align-items:center;gap:5px;color:#334155;text-decoration:none;font-size:12px;font-weight:800}.panel-link svg,.mini-action svg{width:15px;height:15px}.activity-list,.mini-list,.audit-list{display:grid;gap:9px}.activity-item,.mini-list a,.report-row a{display:grid;align-items:center;text-decoration:none;border:1px solid #eef2f7;border-radius:12px;background:#f8fafc;color:#0f172a}.activity-item{grid-template-columns:12px minmax(0,1fr) auto;gap:11px;padding:11px}.activity-item strong,.mini-list strong{display:block;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.activity-item small,.mini-list span,.certificate-card span,.report-row span{display:block;margin-top:3px;color:#64748b;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.activity-item em,.mini-list em{font-style:normal;color:#475569;font-size:11px;font-weight:800}.activity-dot{width:9px;height:9px;border-radius:999px;background:#94a3b8}.activity-dot.status-approved,.activity-dot.status-cal_done{background:#16a34a}.activity-dot.status-pending_cal{background:#f59e0b}.activity-dot.status-rejected{background:#ef4444}.focus-count{display:grid;place-items:center;text-align:center;flex:1;min-height:96px;border-radius:14px;background:#f8fbff;border:1px solid #dbeafe;text-decoration:none}.focus-count strong{color:#0f172a;font-size:48px;line-height:1;font-weight:800}.focus-count span{margin-top:6px;color:#64748b;font-size:13px;font-weight:800}.urgent-panel .mini-action{justify-content:center;min-height:38px;border-radius:11px;background:#2563eb;color:#fff}.mini-list a{grid-template-columns:88px minmax(0,1fr) auto;gap:10px;padding:10px 11px}.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.quick-grid a{min-height:66px;display:grid;place-items:center;gap:6px;padding:10px;border:1px solid #eef2f7;border-radius:14px;background:#f8fafc;color:#334155;text-align:center;text-decoration:none;font-size:12px;font-weight:800}.quick-grid a svg{width:20px;height:20px;color:#2563eb}.certificate-card{display:grid;align-content:center;justify-items:start;gap:6px;flex:1;min-height:112px;padding:14px;border-radius:14px;background:#ecfdf3;border:1px solid #bbf7d0}.certificate-card strong{font-size:42px;line-height:1;color:#087443}.certificate-card a{display:inline-flex;align-items:center;gap:5px;margin-top:5px;color:#065f46;text-decoration:none;font-size:12px;font-weight:800}.audit-list div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 11px;border:1px solid #eef2f7;border-radius:12px;background:#fff}.audit-list span{color:#64748b;font-size:12px;font-weight:800}.audit-list strong{color:#0f172a;font-size:18px}.report-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.report-row a{padding:14px}.report-row strong{font-size:26px;line-height:1;color:#0f172a}.compact-empty{min-height:96px;display:grid;place-items:center;gap:7px;text-align:center;border:1px dashed #dbe3ed;border-radius:12px;background:#fbfdff;color:#64748b;font-size:13px;font-weight:800}.compact-empty svg{width:20px;height:20px;color:#94a3b8}.filter-grid{display:grid;grid-template-columns:minmax(260px,1fr) 160px 160px auto auto;gap:9px;align-items:center;margin-bottom:8px}.filter-grid button,.filter-grid a{height:38px;border-radius:10px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font-weight:800}.filter-grid button{border:1px solid #2563eb;background:#2563eb;color:#fff}.filter-grid a{border:1px solid #eef2f7;background:#fff;color:#334155}.search-hint,.text-muted{color:#64748b}.search-hint{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;margin:0 0 10px}.search-hint svg,.soft-link svg{width:15px;height:15px}.table-scroll{overflow:auto}.clickable-table tbody tr{cursor:pointer}.directory-head{display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(135deg,#fff 0%,#f7fbff 100%)}.soft-link{display:inline-flex;align-items:center;gap:6px;color:#334155;text-decoration:none;font-size:13px;font-weight:800}
+@media(max-width:1280px){.dashboard-workspace{grid-template-columns:repeat(2,minmax(0,1fr))}.panel-span-2{grid-column:span 2}.metric-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:860px){.dashboard-workspace,.metric-strip,.report-row,.filter-grid{grid-template-columns:1fr}.panel-span-2{grid-column:auto}.dashboard-hero,.directory-head{align-items:flex-start;flex-direction:column}.dashboard-hero h1,.directory-head h1{font-size:24px}.mini-list a{grid-template-columns:1fr}.activity-item{grid-template-columns:12px minmax(0,1fr)}}@media(max-width:560px){.quick-grid{grid-template-columns:1fr}}
+
+/* ===== Premium refresh: softer surfaces, larger scale, tinted panels, activity moved to bottom ===== */
+:root{--pv-blue:#2563eb;--pv-blue-bg:#f4f8ff;--pv-blue-bd:#dbe6fd;--pv-cyan:#0891b2;--pv-cyan-bg:#f1fbfd;--pv-cyan-bd:#c8eef5;--pv-amber:#b45309;--pv-amber-bg:#fefaf2;--pv-amber-bd:#f6e3bf;--pv-green:#0f7a4d;--pv-green-bg:#f3fdf7;--pv-green-bd:#c9f0da;--pv-violet:#7c3aed;--pv-violet-bg:#f8f5ff;--pv-violet-bd:#e5d9fb;--pv-indigo:#4338ca;--pv-indigo-bg:#f5f6ff;--pv-indigo-bd:#dfe1f9;--pv-slate:#475569;--pv-slate-bg:#f8fafc;--pv-slate-bd:#e6ebf1;--pv-neutral-bg:#fbfcfe;--pv-neutral-bd:#eef1f6}
+
+.dashboard-enterprise{gap:18px}
+.dashboard-hero{padding:26px 30px;border-radius:20px;background:linear-gradient(120deg,#ffffff 0%,#f2f7ff 55%,#eef3ff 100%);box-shadow:0 1px 2px rgba(15,23,42,.04),0 18px 34px -18px rgba(37,99,235,.18)}
+.dashboard-hero h1,.directory-head h1{font-size:30px}
+.hero-copy{font-size:14.5px;max-width:800px}
+.hero-status{min-width:190px;padding:13px 16px;border-radius:16px;background:linear-gradient(135deg,#eff6ff,#e6edff)}
+
+.ds-card{border-radius:18px}
+.metric-strip{gap:14px}
+.metric-tile{height:72px;min-height:72px;padding:13px 16px;border-radius:18px;gap:13px}
+.metric-icon{width:38px;height:38px;flex:0 0 38px;border-radius:12px}
+.metric-icon svg{width:21px;height:21px}
+.metric-tile.blue{background:linear-gradient(180deg,#fff,var(--pv-blue-bg))!important;border-color:var(--pv-blue-bd)}
+.metric-tile.amber{background:linear-gradient(180deg,#fff,var(--pv-amber-bg))!important;border-color:var(--pv-amber-bd)}
+.metric-tile.cyan{background:linear-gradient(180deg,#fff,var(--pv-cyan-bg))!important;border-color:var(--pv-cyan-bd)}
+.metric-tile.green{background:linear-gradient(180deg,#fff,var(--pv-green-bg))!important;border-color:var(--pv-green-bd)}
+.metric-tile strong{font-size:26px}
+.metric-tile small{font-size:11.5px}
+
+.dashboard-workspace{gap:16px;grid-auto-rows:minmax(210px,auto)}
+.dash-panel{padding:20px!important;border-width:1px;border-radius:18px;transition:box-shadow .18s ease,transform .18s ease,border-color .18s ease}
+.dash-panel:hover{box-shadow:0 2px 6px rgba(15,23,42,.05),0 20px 34px -20px rgba(15,23,42,.14);transform:translateY(-1px)}
+.panel-head{margin-bottom:14px}
+.panel-head h2{font-size:17px;gap:9px}
+.panel-head h2 svg{width:19px;height:19px}
+.panel-span-full{grid-column:1/-1}
+
+/* soft tint per panel category, minimal + light */
+.panel-cyan{background:linear-gradient(175deg,#fff 0%,var(--pv-cyan-bg) 100%);border-color:var(--pv-cyan-bd)}
+.panel-cyan .panel-head h2 svg,.panel-cyan .eyebrow{color:var(--pv-cyan)}
+.panel-blue{background:linear-gradient(175deg,#fff 0%,var(--pv-blue-bg) 100%);border-color:var(--pv-blue-bd)}
+.panel-blue .panel-head h2 svg,.panel-blue .eyebrow{color:var(--pv-blue)}
+.panel-amber{background:linear-gradient(175deg,#fff 0%,var(--pv-amber-bg) 100%);border-color:var(--pv-amber-bd)}
+.panel-amber .panel-head h2 svg,.panel-amber .eyebrow{color:var(--pv-amber)}
+.panel-violet{background:linear-gradient(175deg,#fff 0%,var(--pv-violet-bg) 100%);border-color:var(--pv-violet-bd)}
+.panel-violet .panel-head h2 svg,.panel-violet .eyebrow{color:var(--pv-violet)}
+.panel-green{background:linear-gradient(175deg,#fff 0%,var(--pv-green-bg) 100%);border-color:var(--pv-green-bd)}
+.panel-green .panel-head h2 svg,.panel-green .eyebrow{color:var(--pv-green)}
+.panel-slate{background:linear-gradient(175deg,#fff 0%,var(--pv-slate-bg) 100%);border-color:var(--pv-slate-bd)}
+.panel-indigo{background:linear-gradient(175deg,#fff 0%,var(--pv-indigo-bg) 100%);border-color:var(--pv-indigo-bd)}
+.panel-indigo .panel-head h2 svg,.panel-indigo .eyebrow{color:var(--pv-indigo)}
+.panel-neutral{background:linear-gradient(175deg,#fff 0%,var(--pv-neutral-bg) 100%);border-color:var(--pv-neutral-bd)}
+
+.urgent-panel.panel-cyan .mini-action{background:linear-gradient(135deg,var(--pv-cyan),#0e7ea3);border-color:transparent}
+.focus-count{background:linear-gradient(180deg,#fff,#eafbfd);border-color:var(--pv-cyan-bd);min-height:112px}
+.focus-count strong{font-size:54px}
+
+.quick-grid a{border-radius:16px;min-height:74px;background:#fff;border-color:var(--pv-violet-bd)}
+.quick-grid a:hover{background:var(--pv-violet-bg)}
+.quick-grid a svg{color:var(--pv-violet)}
+
+.certificate-card{background:linear-gradient(160deg,#fff,var(--pv-green-bg));border-color:var(--pv-green-bd);min-height:128px}
+.certificate-card strong{font-size:46px;color:var(--pv-green)}
+
+.mini-list a{border-radius:14px;background:#fff}
+.mini-list a:hover{background:#f8fafc}
+.audit-list div{border-radius:14px}
+.report-row a{border-radius:16px;background:#fff}
+.report-row strong{font-size:28px}
+
+/* Recent Activity — now a full-width strip at the bottom */
+.activity-list-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.panel-neutral .activity-item{background:#fff;border-radius:14px}
+.panel-neutral .activity-item:hover{background:#f8fafc;border-color:#e2e8f0}
+
+@media(min-width:1600px){
+  .dashboard-hero{padding:32px 36px}
+  .dashboard-hero h1,.directory-head h1{font-size:34px}
+  .hero-copy{font-size:15.5px}
+  .metric-tile{height:80px;min-height:80px;padding:15px 18px}
+  .metric-tile strong{font-size:29px}
+  .metric-tile small{font-size:12.5px}
+  .dashboard-workspace{gap:18px;grid-auto-rows:minmax(230px,auto)}
+  .dash-panel{padding:24px!important}
+  .panel-head h2{font-size:18.5px}
+  .focus-count strong{font-size:60px}
+  .certificate-card strong{font-size:50px}
+  .report-row strong{font-size:30px}
+  .activity-item strong,.mini-list strong{font-size:14px}
+}
+@media(max-width:900px){.activity-list-row{grid-template-columns:1fr}}
+.instrument-directory .mini-table th:nth-child(6),.instrument-directory .mini-table td:nth-child(6){min-width:150px}.instrument-directory .mini-table th:nth-child(7),.instrument-directory .mini-table td:nth-child(7){min-width:110px}.instrument-directory .mini-table .status-badge{white-space:nowrap}.instrument-directory .mini-table .status-pending_cal{background:#fff7ed!important;color:#b45309!important}.instrument-directory .mini-table .status-cal_done{background:#fef3c7!important;color:#92400e!important}.instrument-directory .mini-table .status-approved{background:#ecfdf3!important;color:#15803d!important}.instrument-directory .mini-table .status-rejected{background:#fef2f2!important;color:#b91c1c!important}.instrument-directory .mini-table .status-inward{background:#eff6ff!important;color:#1d4ed8!important}
+</style>
+<style>.instrument-pagination-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid #eef2f7;color:#64748b;font-size:12px;font-weight:700}.instrument-pagination-meta label{display:inline-flex;align-items:center;gap:8px}.instrument-pagination-meta select{height:32px;border:1px solid #cbd5e1;border-radius:8px;padding:0 8px;background:#fff;color:#334155}.ds-pagination{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:12px}.ds-page-link,.ds-page-gap{min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;border:1px solid #eef2f7;border-radius:9px;background:#fff;color:#475569;text-decoration:none;font-size:12px;font-weight:700}.ds-page-link.active{background:#17365D;color:#fff;border-color:#17365D}.ds-page-link:hover{background:#f8fafc;color:#0f172a}@media(max-width:640px){.instrument-pagination-meta{align-items:flex-start;flex-direction:column}.ds-pagination{justify-content:flex-start;flex-wrap:wrap}}</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const form = document.getElementById('instrumentSearchForm');
+  if (!form) return;
+  let searchTimer = null;
+  const searchInput = form.querySelector('input[name="q"]');
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(function () { form.requestSubmit(); }, 3000);
+    });
+  }
+  form.querySelectorAll('select').forEach(function (select) {
+    select.addEventListener('change', function () { form.requestSubmit(); });
+  });
+})();
+</script>
+{% endblock %}

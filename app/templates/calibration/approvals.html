@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block page_title %}Approvals{% endblock %}
+{% block content %}
+<div class="approvals-container">
+    <div class="page-header">
+        <h2><i data-lucide="clipboard-list"></i> Calibration Approvals</h2>
+        <a href="{{ url_for('calibration.approvals_history') }}" class="btn-primary btn-sm"><i data-lucide="history"></i> Approval History</a>
+    </div>
+    <div class="table-card">
+        <table class="data-table">
+            <thead><tr><th>SRC No.</th><th>Instrument</th><th>Customer</th><th>Calibration Date</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for inst in instruments %}
+                <tr>
+                    <td>{{ inst.src_no }}</td><td>{{ inst.instrument_name }}</td><td>{{ inst.customer_name }}</td>
+                    <td>{{ inst.calibration_record.date_of_calibration.strftime('%d/%m/%Y') if inst.calibration_record and inst.calibration_record.date_of_calibration else '—' }}</td>
+                    <td><a href="{{ url_for('calibration.review', instrument_id=inst.id) }}" class="btn-primary btn-sm"><i data-lucide="check-circle"></i> Review</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="empty">No pending approvals</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

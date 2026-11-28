@@ -1,0 +1,289 @@
+/* CMS Typography System
+   Purpose: one application-wide type hierarchy without changing page workflow or layout. */
+
+:root {
+  --cms-font-family: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --cms-type-display: 28px;
+  --cms-type-page-title: 24px;
+  --cms-type-section-title: 18px;
+  --cms-type-subsection-title: 16px;
+  --cms-type-body: 14px;
+  --cms-type-body-sm: 13px;
+  --cms-type-caption: 12px;
+  --cms-type-meta: 11px;
+  --cms-line-tight: 1.18;
+  --cms-line-title: 1.28;
+  --cms-line-body: 1.55;
+  --cms-weight-title: 800;
+  --cms-weight-label: 800;
+  --cms-weight-body: 600;
+}
+
+html,
+body,
+.cms-enterprise-shell {
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-body) !important;
+  line-height: var(--cms-line-body) !important;
+  letter-spacing: 0 !important;
+}
+
+/* Page headings: only one scale across all modules */
+h1,
+.ds-page-head h1,
+.ds-page-header__title,
+.dashboard-hero h1,
+.directory-head h1,
+.page-header h1,
+.page-header-left h1 {
+  margin-top: 0;
+  color: var(--cms-text, #0f172a) !important;
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-display) !important;
+  font-weight: var(--cms-weight-title) !important;
+  line-height: var(--cms-line-tight) !important;
+  letter-spacing: 0 !important;
+}
+
+h2,
+.page-header h2,
+.head h2,
+.form-card h2,
+.upload-head h2,
+.panel-head h2,
+.card-header h2,
+.register-card h2,
+.gc-ds-page-header__title {
+  color: var(--cms-text, #0f172a) !important;
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-page-title) !important;
+  font-weight: var(--cms-weight-title) !important;
+  line-height: var(--cms-line-title) !important;
+  letter-spacing: 0 !important;
+}
+
+h3,
+.panel-head h3,
+.empty-state h3,
+.card-title,
+.gc-ds-modal__title,
+.cms-modal h3 {
+  color: var(--cms-text, #0f172a) !important;
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-section-title) !important;
+  font-weight: var(--cms-weight-title) !important;
+  line-height: var(--cms-line-title) !important;
+  letter-spacing: 0 !important;
+}
+
+h4,
+h5,
+h6,
+.topbar-title,
+.stat-label,
+.onsite-metric span,
+.queue-list span,
+.subtitle-text {
+  color: var(--cms-text, #0f172a) !important;
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-subsection-title) !important;
+  font-weight: var(--cms-weight-title) !important;
+  line-height: var(--cms-line-title) !important;
+  letter-spacing: 0 !important;
+}
+
+/* Subtitles, helper text, descriptions, captions */
+p,
+.muted,
+.text-muted,
+.ds-page-copy,
+.hero-copy,
+.card-sub,
+.empty-state p,
+.form-hint,
+.help-text,
+.helper-text,
+.scroll-hint,
+.search-hint,
+.breadcrumb-lite,
+.caption,
+figcaption,
+caption,
+.gc-ds-page-header__copy,
+.cms-modal p {
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-body-sm) !important;
+  font-weight: 500 !important;
+  line-height: var(--cms-line-body) !important;
+  letter-spacing: 0 !important;
+}
+
+.breadcrumb-lite,
+.caption,
+figcaption,
+caption,
+.form-hint,
+.help-text,
+.helper-text,
+.scroll-hint,
+.search-hint,
+.card-sub,
+.logo-sub,
+.user-role,
+.gc-ds-page-header__eyebrow {
+  color: var(--cms-muted, #64748b) !important;
+}
+
+/* Labels: one label size and weight everywhere */
+label,
+.form-label,
+.ds-label,
+.gc-ds-label,
+.ds-field label,
+.form-group label,
+.filter-field label,
+.field-label {
+  color: #334155 !important;
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-caption) !important;
+  font-weight: var(--cms-weight-label) !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0 !important;
+}
+
+/* Inputs and readable body controls */
+input,
+select,
+textarea,
+button,
+.btn,
+.ds-button,
+.gc-ds-button,
+.btn-primary,
+.btn-secondary,
+.primary,
+.secondary,
+.report,
+.action-btn {
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-body-sm) !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0 !important;
+}
+
+/* Tables: one heading/body hierarchy across all report/register pages */
+table,
+.data-table,
+.ds-table,
+.gc-ds-table {
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-body-sm) !important;
+  line-height: var(--cms-line-body) !important;
+  letter-spacing: 0 !important;
+}
+
+th,
+thead th,
+.data-table th,
+.ds-table th,
+.gc-ds-table th {
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-caption) !important;
+  font-weight: var(--cms-weight-label) !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0 !important;
+  text-transform: uppercase !important;
+}
+
+td,
+tbody td,
+.data-table td,
+.ds-table td,
+.gc-ds-table td {
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-body-sm) !important;
+  font-weight: 500 !important;
+  line-height: var(--cms-line-body) !important;
+  letter-spacing: 0 !important;
+}
+
+/* Badges and status text */
+.badge,
+.status-badge,
+.ds-badge,
+.gc-ds-badge,
+.gc-ds-status-badge,
+.nabl-badge,
+.nabl-pill,
+.status-pill {
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-caption) !important;
+  font-weight: var(--cms-weight-label) !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+}
+
+/* Navigation, brand, and system chrome */
+.nav-section-label,
+.ds-eyebrow,
+.eyebrow {
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-meta) !important;
+  font-weight: var(--cms-weight-label) !important;
+  line-height: 1.2 !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase !important;
+}
+
+.nav-item,
+.logo-title,
+.user-name,
+.topbar-search input {
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-body-sm) !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0 !important;
+}
+
+.stat-value,
+.onsite-metric strong,
+.queue-list strong {
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-page-title) !important;
+  font-weight: var(--cms-weight-title) !important;
+  line-height: var(--cms-line-tight) !important;
+  letter-spacing: 0 !important;
+}
+
+.flash,
+.cms-toast,
+.gc-ds-toast {
+  font-family: var(--cms-font-family) !important;
+  font-size: var(--cms-type-body-sm) !important;
+  font-weight: 700 !important;
+  line-height: var(--cms-line-body) !important;
+  letter-spacing: 0 !important;
+}
+
+@media (max-width: 768px) {
+  h1,
+  .ds-page-head h1,
+  .ds-page-header__title,
+  .dashboard-hero h1,
+  .directory-head h1,
+  .page-header h1,
+  .page-header-left h1 {
+    font-size: var(--cms-type-page-title) !important;
+  }
+
+  h2,
+  .page-header h2,
+  .head h2,
+  .form-card h2,
+  .upload-head h2,
+  .panel-head h2,
+  .card-header h2,
+  .register-card h2 {
+    font-size: var(--cms-type-section-title) !important;
+  }
+}

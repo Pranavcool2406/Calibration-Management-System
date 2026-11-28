@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block page_title %}{{ 'Edit' if group else 'New' }} Group{% endblock %}
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <h2>{{ 'Edit Group' if group else 'Create Group' }}</h2>
+        <form method="POST">
+            <div class="form-group">
+                <label>Group Name *</label>
+                <input type="text" name="name" value="{{ group.name if group else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="3">{{ group.description if group else '' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label>Permissions</label>
+                <div class="permissions-grid">
+                    {% for perm in permissions %}
+                    <label class="perm-item">
+                        <input type="checkbox" name="permissions" value="{{ perm.id }}"
+                            {% if group and perm in group.permissions %}checked{% endif %}>
+                        <span>{{ perm.display_name }} <small>({{ perm.module }})</small></span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="form-buttons">
+                <button type="submit" class="btn-primary">Save</button>
+                <a href="{{ url_for('groups.index') }}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_css %}
+<style>
+.permissions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 12px; max-height: 400px; overflow-y: auto; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: #FAFAFA; }
+.perm-item { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+textarea { width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 12px; font-family: inherit; }
+</style>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block page_title %}Delivery Challan {{ challan.challan_no }}{% endblock %}
+{% block content %}
+<div class="dc-view">
+  <div class="dc-head">
+    <div>
+      <h2>Delivery Challan {{ challan.challan_no }}</h2>
+      <p class="muted">{{ challan.customer_name }} · {{ challan.challan_date.strftime('%d/%m/%Y') }}</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn-secondary" href="{{ url_for('delivery.index') }}">Back</a>
+      {% if current_user.has_permission('create_delivery_challan') or current_user.is_superadmin %}<a class="btn-secondary" href="{{ url_for('delivery.edit', id=challan.id) }}"><i data-lucide="pencil"></i> Edit</a>{% endif %}
+      <a class="btn-primary" target="_blank" href="{{ url_for('delivery.download_pdf', id=challan.id) }}"><i data-lucide="file-text"></i> Download / Print PDF</a>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="summary-grid">
+      <div><label>M/s</label><strong>{{ challan.customer_name }}</strong></div>
+      <div><label>Challan Type</label><strong>{{ challan.challan_type }}</strong></div>
+      <div><label>Purpose</label><strong>{{ challan.purpose or '-' }}</strong></div>
+      <div><label>Prepared By</label><strong>{{ challan.prepared_by or '-' }}</strong></div>
+      <div class="span-2"><label>Address</label><strong>{{ challan.customer_address or '-' }}</strong></div>
+      <div><label>Receiver</label><strong>{{ challan.receiver_name or '-' }}</strong></div>
+      <div><label>Issued By</label><strong>{{ challan.issued_by or '-' }}</strong></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <table class="data-table">
+      <thead><tr><th>Sr. No.</th><th>Item's Particulars</th><th>Quantity</th><th>Remarks</th></tr></thead>
+      <tbody>
+        {% for item in challan.items %}
+        <tr>
+          <td>{{ item.sr_no }}</td>
+          <td>{{ item.particulars }}</td>
+          <td>{{ item.quantity or '-' }}</td>
+          <td>{{ item.remarks or '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.dc-view{display:flex;flex-direction:column;gap:22px}.dc-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.dc-head h2{margin:0}.muted{color:#64748b}.head-actions{display:flex;gap:12px}.form-card,.table-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:20px;box-shadow:0 12px 34px rgba(15,23,42,.08)}.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.summary-grid label{display:block;font-size:12px;font-weight:800;text-transform:uppercase;color:#64748b;margin-bottom:6px}.summary-grid strong{white-space:pre-wrap}.span-2{grid-column:span 2}.btn-primary,.btn-secondary{display:inline-flex;align-items:center;gap:8px;border:0;text-decoration:none;padding:11px 16px;font-weight:800}.data-table{width:100%;border-collapse:collapse}.data-table th{background:#f8fafc;color:#64748b;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:14px}.data-table td{border-top:1px solid #e2e8f0;padding:14px;color:#0f172a;white-space:pre-wrap}@media(max-width:840px){.dc-head{align-items:flex-start;flex-direction:column}.summary-grid{grid-template-columns:1fr}.span-2{grid-column:span 1}}
+</style>
+{% endblock %}

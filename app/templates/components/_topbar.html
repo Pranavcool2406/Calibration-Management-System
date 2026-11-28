@@ -1,0 +1,16 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="sidebar-toggle" id="sidebarToggle" data-sidebar-toggle type="button" aria-label="Toggle navigation">
+      <i data-lucide="panel-left"></i>
+    </button>
+    <div>
+      <div class="breadcrumb-lite">CMS / {{ request.endpoint.replace('.', ' / ').replace('_', ' ') if request.endpoint else 'Dashboard' }}</div>
+      <div class="topbar-title">{{ _page_title or 'Dashboard' }}</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="topbar-icon-btn" type="button" title="Notifications" aria-label="Notifications"><i data-lucide="bell"></i></button>
+    <button class="topbar-icon-btn" type="button" title="Theme ready" aria-label="Theme ready"><i data-lucide="sun-medium"></i></button>
+    <div class="nabl-badge">NABL Accredited - ISO/IEC 17025</div>
+  </div>
+</header>

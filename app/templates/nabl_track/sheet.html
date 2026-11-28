@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block page_title %}NABL Sheet{% endblock %}
+{% block title %}NABL Sheet{% endblock %}
+{% block content %}
+<section class="page-header"><div><div class="eyebrow">NABL REGISTER</div><h1>NABL Sheet</h1><p class="page-subtitle">Spreadsheet register for NABL and NON-NABL number allocation.</p></div><div class="sheet-header-actions"><a class="btn btn-secondary" href="{{ url_for('nabl_track.index') }}">NABL Track</a>{% if current_user.is_superadmin or current_user.has_permission('manage_settings') %}<a class="btn btn-primary" href="{{ url_for('nabl_track.sheet', edit='new') }}">+ New Number</a><button class="btn btn-primary" type="button" id="openBulkCreate">+ Bulk Create &amp; Allocate</button>{% endif %}</div></section>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+<section class="card sheet-toolbar"><form method="get" class="register-filters"><input type="search" name="q" value="{{ search }}" placeholder="Search company, person, number or ULR"><select name="company"><option value="">All Companies</option>{% for item in companies %}<option value="{{ item }}" {{ 'selected' if company == item else '' }}>{{ item }}</option>{% endfor %}</select><select name="month"><option value="">All Months</option>{% for item in months %}<option value="{{ item }}" {{ 'selected' if month == item else '' }}>{{ item }}</option>{% endfor %}</select><select name="status"><option value="">All Status</option>{% for value in ['AVAILABLE','ALLOCATED','RESERVED','USED'] %}<option value="{{ value }}" {{ 'selected' if status == value else '' }}>{{ value|title }}</option>{% endfor %}</select><button class="btn btn-secondary" type="submit">Filter</button><a class="btn btn-secondary" href="{{ url_for('nabl_track.sheet') }}">Clear</a></form>{% if current_user.is_superadmin or current_user.has_permission('manage_settings') %}<form method="post" action="{{ url_for('nabl_track.import_sheet') }}" enctype="multipart/form-data" class="import-form"><input type="file" name="nabl_file" accept=".xlsx,.xls" required><button class="btn btn-secondary" type="submit">Import Excel</button></form>{% endif %}</section>
+{% if edit_record or request.args.get('edit') == 'new' %}<form id="sheet-edit-form" method="post" action="{{ url_for('nabl_track.save_sheet_record') }}">{% if edit_record %}<input type="hidden" name="id" value="{{ edit_record.id }}"><input type="hidden" name="src_no" value="{{ edit_record.src_no or '' }}"><input type="hidden" name="job_no" value="{{ edit_record.job_no or '' }}">{% endif %}</form>{% endif %}
+{% if current_user.is_superadmin or current_user.has_permission('manage_settings') %}<dialog id="bulkCreateDialog" class="bulk-dialog"><form method="post" action="{{ url_for('nabl_track.bulk_create_allocate') }}" id="bulkCreateForm"><div class="bulk-dialog-head"><div><div class="eyebrow">NABL REGISTER</div><h2>Bulk Create &amp; Allocate</h2><p class="muted">Create multiple numbers and assign them to one active user in a single transaction.</p></div><button type="button" class="dialog-close" id="closeBulkCreate" aria-label="Close">&times;</button></div><div class="bulk-allocation-grid"><label>Company Name<select name="bulk_company" id="bulkCompany" required><option value="">Select company</option>{% for item in companies %}<option value="{{ item }}">{{ item }}</option>{% endfor %}</select></label><label>Allocate To User<select name="bulk_allocated_to" id="bulkUser" required><option value="">Select user</option>{% for user in users %}<option value="{{ user.id }}">{{ user.full_name or user.username }}</option>{% endfor %}</select></label><label>Person Name<input name="bulk_person" id="bulkPerson" required placeholder="Person name"></label><label>Location<input name="bulk_location" id="bulkLocation" placeholder="Location"></label></div><div class="bulk-table-wrap"><table class="bulk-table" id="bulkRows"><thead><tr><th>NABL Issue Date</th><th>SRNO</th><th>Month</th><th>Company</th><th>Person</th><th>Location</th><th>NABL NO</th><th>ULR Number</th><th>NON NABL NO</th><th>SRC Date</th><th></th></tr></thead><tbody><tr class="bulk-row"><td><input type="date" name="bulk_nabl_issue_date[]"></td><td><input type="number" name="bulk_sr_no[]" min="1"></td><td><input name="bulk_month[]"></td><td><input class="bulk-company-row" name="bulk_company[]" required></td><td><input class="bulk-person-row" name="bulk_person[]" required></td><td><input class="bulk-location-row" name="bulk_location[]"></td><td><input name="bulk_nabl_no[]"></td><td><input name="bulk_ulr_no[]"></td><td><input name="bulk_non_nabl_cert_no[]"></td><td><input type="date" name="bulk_src_date[]"></td><td><button type="button" class="remove-bulk-row" title="Remove row">&times;</button></td></tr></tbody></table></div><div class="bulk-dialog-actions"><button type="button" class="btn btn-secondary" id="addBulkRow">+ Add Row</button><span class="bulk-spacer"></span><button type="button" class="btn btn-secondary" id="cancelBulkCreate">Cancel</button><button type="submit" class="btn btn-primary" id="saveBulkCreate">Save &amp; Allocate All</button></div></form></dialog>{% endif %}
+<section class="card table-card"><div class="table-scroll"><table class="register-table"><thead><tr><th>NABL Issue Date</th><th>SRNO</th><th>Month</th><th>Company Name</th><th>Person Name</th><th>Location</th><th>NABL NO</th><th>ULR Number</th><th>NON NABL NO</th><th>SRC Date</th><th>Allocation Status</th><th>Allocated User</th><th>Actions</th></tr></thead><tbody>
+{% if edit_record or request.args.get('edit') == 'new' %}<tr class="edit-row"><td><input form="sheet-edit-form" type="date" name="nabl_issue_date" value="{{ edit_record.nabl_issue_date.strftime('%Y-%m-%d') if edit_record and edit_record.nabl_issue_date else '' }}"></td><td><input form="sheet-edit-form" type="number" name="sr_no" min="1" value="{{ edit_record.sr_no if edit_record else '' }}"></td><td><input form="sheet-edit-form" name="month" value="{{ edit_record.month if edit_record else '' }}"></td><td><input form="sheet-edit-form" name="company" value="{{ edit_record.company if edit_record else '' }}"></td><td><input form="sheet-edit-form" name="person" value="{{ edit_record.person if edit_record else '' }}"></td><td><input form="sheet-edit-form" name="location" value="{{ edit_record.location if edit_record else '' }}"></td><td><input form="sheet-edit-form" name="nabl_no" value="{{ '' if edit_record and edit_record.nabl_no.startswith('NONNABL-') else (edit_record.nabl_no if edit_record else '') }}"></td><td><input form="sheet-edit-form" name="ulr_no" value="{{ edit_record.ulr_no if edit_record else '' }}"></td><td><input form="sheet-edit-form" name="non_nabl_cert_no" value="{{ edit_record.non_nabl_cert_no if edit_record else '' }}"></td><td><input form="sheet-edit-form" type="date" name="src_date" value="{{ edit_record.src_date.strftime('%Y-%m-%d') if edit_record and edit_record.src_date else '' }}"></td><td>AVAILABLE</td><td>-</td><td class="row-actions"><button form="sheet-edit-form" class="btn btn-primary" type="submit">Save</button><a class="btn btn-secondary" href="{{ url_for('nabl_track.sheet') }}">Cancel</a></td></tr>{% endif %}
+{% for row in records %}<tr><td>{{ row.nabl_issue_date.strftime('%d.%m.%Y') if row.nabl_issue_date else '-' }}</td><td>{{ row.sr_no or '-' }}</td><td>{{ row.month or '-' }}</td><td>{{ row.company or '-' }}</td><td>{{ row.person or '-' }}</td><td>{{ row.location or '-' }}</td><td>{{ '-' if row.nabl_no.startswith('NONNABL-') else row.nabl_no }}</td><td>{{ row.ulr_no or '-' }}</td><td>{{ row.non_nabl_cert_no or '-' }}</td><td>{{ row.src_date.strftime('%d.%m.%Y') if row.src_date else '-' }}</td><td><span class="status status-{{ (row.status or 'AVAILABLE')|lower }}">{{ row.status or 'AVAILABLE' }}</span></td><td>{{ (row.allocated_to_user.full_name or row.allocated_to_user.username) if row.allocated_to_user else '-' }}</td><td class="actions">{% if current_user.is_superadmin or current_user.has_permission('manage_settings') %}{% if row.status != 'USED' %}<a href="{{ url_for('nabl_track.sheet', edit=row.id) }}">Edit</a>{% endif %}{% if row.status == 'AVAILABLE' %}<details><summary>Allocate</summary><form method="post" action="{{ url_for('nabl_track.allocate_sheet_record') }}"><input type="hidden" name="record_id" value="{{ row.id }}"><input name="company" value="{{ row.company or '' }}" placeholder="Company" required><select name="allocated_to"><option value="">Select user</option>{% for user in users %}<option value="{{ user.id }}">{{ user.full_name or user.username }}</option>{% endfor %}</select><input name="person" value="{{ row.person or '' }}" placeholder="Person name" required><input name="location" value="{{ row.location or '' }}" placeholder="Location"><button class="btn btn-primary" type="submit">Allocate</button></form></details>{% endif %}{% else %}-{% endif %}</td></tr>{% else %}{% if not edit_record and request.args.get('edit') != 'new' %}<tr><td colspan="13" class="empty-state">No NABL Sheet records found.</td></tr>{% endif %}{% endfor %}</tbody></table></div></section>
+{% endblock %}
+{% block extra_css %}<style>.sheet-header-actions,.register-filters,.import-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sheet-toolbar{display:flex;justify-content:space-between;gap:16px;align-items:center}.register-filters input,.register-filters select,.import-form input{height:36px;border:1px solid #cbd5e1;border-radius:6px;padding:0 9px;background:#fff}.table-card{overflow:hidden}.table-scroll{overflow:auto}.register-table{width:100%;min-width:1500px;border-collapse:collapse;font-size:12px;background:#fff}.register-table th{background:#c6efce;color:#111;font-weight:700;white-space:nowrap}.register-table th,.register-table td{border:1px solid #1f2937;padding:6px 8px;height:30px;white-space:nowrap;vertical-align:middle}.register-table td:nth-child(4),.register-table td:nth-child(5),.register-table td:nth-child(6){white-space:normal}.register-table .edit-row td{background:#f8fafc;padding:4px}.edit-row input,.edit-row select{width:100%;height:30px;border:1px solid #94a3b8;border-radius:4px;padding:0 4px;font-size:12px}.actions{white-space:normal;min-width:150px}.actions a{margin-right:7px}.actions details{display:inline-block;position:relative}.actions summary{cursor:pointer;color:#2563eb}.actions details form{position:absolute;z-index:3;right:0;top:22px;width:230px;padding:10px;background:#fff;border:1px solid #94a3b8;border-radius:6px;box-shadow:0 6px 18px #0002;display:grid;gap:6px}.actions details input,.actions details select{height:30px;border:1px solid #cbd5e1;border-radius:4px;padding:0 5px}.status{font-size:11px;font-weight:700}.status-available{color:#15803d}.status-allocated,.status-reserved{color:#b45309}.status-used{color:#b91c1c}.card{margin-bottom:16px}.bulk-dialog{width:min(1500px,96vw);max-width:1500px;border:0;border-radius:12px;padding:0;box-shadow:0 24px 80px #0f172a55}.bulk-dialog::backdrop{background:#0f172a66}.bulk-dialog-head{display:flex;justify-content:space-between;gap:20px;padding:22px;border-bottom:1px solid #e2e8f0}.bulk-dialog-head h2{margin:3px 0 5px}.dialog-close{border:0;background:transparent;font-size:28px;color:#64748b;cursor:pointer}.bulk-dialog form{margin:0}.bulk-allocation-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px 22px}.bulk-allocation-grid label{display:grid;gap:6px;font-weight:700;font-size:12px;color:#334155}.bulk-allocation-grid input,.bulk-allocation-grid select,.bulk-table input{width:100%;height:34px;border:1px solid #cbd5e1;border-radius:5px;padding:0 7px;background:#fff}.bulk-table-wrap{overflow:auto;padding:0 22px}.bulk-table{width:100%;min-width:1350px;border-collapse:collapse;font-size:11px}.bulk-table th,.bulk-table td{border:1px solid #cbd5e1;padding:5px}.bulk-table th{background:#f8fafc;text-align:left;white-space:nowrap}.bulk-table input{min-width:92px}.bulk-table td:nth-child(4),.bulk-table td:nth-child(5){min-width:150px}.remove-bulk-row{border:0;background:#fee2e2;color:#b91c1c;border-radius:4px;width:28px;height:28px;font-size:18px;cursor:pointer}.bulk-dialog-actions{display:flex;align-items:center;gap:8px;padding:18px 22px}.bulk-spacer{flex:1}@media(max-width:900px){.sheet-toolbar{align-items:stretch;flex-direction:column}.bulk-allocation-grid{grid-template-columns:1fr 1fr}}@media(max-width:600px){.bulk-allocation-grid{grid-template-columns:1fr}}</style>{% endblock %}
+
+{% block extra_js %}<script>
+(function(){
+  const dialog = document.getElementById('bulkCreateDialog');
+  if (!dialog) return;
+  const form = dialog.querySelector('form');
+  const style = document.createElement('style');
+  style.textContent = '.bulk-mode-switch{display:flex;gap:18px;padding:16px 22px 0;font-weight:800;color:#334155}.bulk-mode-switch label{display:flex;align-items:center;gap:6px}.bulk-range-panel{padding:16px 22px;border-top:1px solid #e2e8f0}.bulk-range-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.bulk-range-grid label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#334155}.bulk-range-grid input{height:34px;border:1px solid #cbd5e1;border-radius:5px;padding:0 7px}.bulk-range-actions{display:flex;gap:8px;margin-top:12px}.bulk-range-preview{margin-top:12px;padding:12px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#1e3a8a;font-size:12px;max-height:180px;overflow:auto}.bulk-range-preview ul{margin:6px 0 0;padding-left:18px;columns:3}.bulk-range-preview .range-error{color:#b91c1c;font-weight:800}@media(max-width:900px){.bulk-range-grid{grid-template-columns:1fr 1fr}.bulk-range-preview ul{columns:1}}';
+  document.head.appendChild(style);
+  form.insertAdjacentHTML('afterbegin', '<div class="bulk-mode-switch"><label><input type="radio" name="bulk_mode" value="manual" checked> Manual Entry</label><label><input type="radio" name="bulk_mode" value="range"> Range-Based Entry</label></div><input type="hidden" name="range_preview_ready" id="rangePreviewReady" value="0"><div class="bulk-range-panel" id="bulkRangePanel" hidden><div class="bulk-range-grid"><label>NABL Start<input name="range_nabl_start" placeholder="2511A"></label><label>NABL End<input name="range_nabl_end" placeholder="2516F"></label><label>NON-NABL Start<input name="range_non_nabl_start" placeholder="36926"></label><label>NON-NABL End<input name="range_non_nabl_end" placeholder="36935"></label><label>ULR Start<input name="range_ulr_start" placeholder="CC465126000040480F"></label><label>ULR End<input name="range_ulr_end" placeholder="CC465126000040489F"></label><label>NABL Issue Date<input type="date" name="range_issue_date"></label><label>Month<input name="range_month" placeholder="Oct"></label><label>SRC Date<input type="date" name="range_src_date"></label></div><div class="bulk-range-actions"><button type="button" class="btn btn-secondary" id="generateRangePreview">Generate Preview</button><button type="button" class="btn btn-secondary" id="editRange" hidden>Edit Range</button></div><div class="bulk-range-preview" id="rangePreview" hidden></div></div>');
+  const rangePanel = document.getElementById('bulkRangePanel');
+  const rangePreview = document.getElementById('rangePreview');
+  const rangeReady = document.getElementById('rangePreviewReady');
+  const manualWrap = dialog.querySelector('.bulk-table-wrap');
+  const addRowButton = document.getElementById('addBulkRow');
+  const modeInputs = [...form.querySelectorAll('input[name="bulk_mode"]')];
+  const rangeError = message => { rangePreview.hidden = false; rangePreview.innerHTML = '<div class="range-error">' + message + '</div>'; rangeReady.value = '0'; };
+  function numericRange(start, end, label) {
+    start = String(start || '').trim(); end = String(end || '').trim();
+    if (!start && !end) return [];
+    if (!/^\d+$/.test(start) || !/^\d+$/.test(end)) throw new Error(label + ' range must be numeric.');
+    const a = Number(start), b = Number(end), total = b - a + 1;
+    if (a > b) throw new Error(label + ' range start must be less than or equal to the end.');
+    if (total > 1000) throw new Error(label + ' range cannot exceed 1000 numbers.');
+    const width = Math.max(start.length, end.length); return Array.from({length: total}, (_, i) => String(a + i).padStart(width, '0'));
+  }
+  function nablRange(start, end) {
+    start = String(start || '').trim().toUpperCase(); end = String(end || '').trim().toUpperCase();
+    if (!start && !end) return [];
+    const a = start.match(/^(\d+)([A-Z])$/), b = end.match(/^(\d+)([A-Z])$/);
+    if (!a || !b) throw new Error('NABL range must use the format 2511A to 2516F.');
+    const first = [Number(a[1]), a[2].charCodeAt(0)], last = [Number(b[1]), b[2].charCodeAt(0)];
+    const total = (last[0] - first[0]) * 26 + last[1] - first[1] + 1;
+    if (total < 1) throw new Error('NABL range start must be less than or equal to the end.');
+    if (total > 1000) throw new Error('NABL range cannot exceed 1000 numbers.');
+    const values = []; for (let n = first[0]; n <= last[0]; n++) for (let s = 65; s <= 90; s++) if ((n > first[0] || s >= first[1]) && (n < last[0] || s <= last[1])) values.push(n + String.fromCharCode(s));
+    return values;
+  }
+  function ulrRange(start, end) {
+    start = String(start || '').trim().toUpperCase(); end = String(end || '').trim().toUpperCase();
+    if (!start && !end) return [];
+    const a = start.match(/^(.*?)(\d+)([A-Z])$/), b = end.match(/^(.*?)(\d+)([A-Z])$/);
+    if (!a || !b || a[1] !== b[1] || a[3] !== b[3] || a[2].length !== b[2].length) throw new Error('ULR range must keep the same prefix, numeric width, and suffix.');
+    const first = Number(a[2]), last = Number(b[2]), total = last - first + 1;
+    if (first > last) throw new Error('ULR range start must be less than or equal to the end.');
+    if (total > 1000) throw new Error('ULR range cannot exceed 1000 numbers.');
+    return Array.from({length: total}, (_, i) => a[1] + String(first + i).padStart(a[2].length, '0') + a[3]);
+  }
+  function setRangeMode(isRange) {
+    rangePanel.hidden = !isRange; manualWrap.hidden = isRange; addRowButton.hidden = isRange; rangeReady.value = '0'; rangePreview.hidden = true;
+  }
+  modeInputs.forEach(input => input.addEventListener('change', () => setRangeMode(input.value === 'range')));
+  document.getElementById('generateRangePreview').addEventListener('click', () => {
+    try {
+      const nabl = nablRange(form.elements.range_nabl_start.value, form.elements.range_nabl_end.value);
+      const non = numericRange(form.elements.range_non_nabl_start.value, form.elements.range_non_nabl_end.value, 'NON-NABL');
+      const ulr = ulrRange(form.elements.range_ulr_start.value, form.elements.range_ulr_end.value);
+      if (nabl.length && non.length) throw new Error('Use a NABL range or a NON-NABL range, not both.');
+      if (!nabl.length && !non.length) throw new Error('Provide a NABL or NON-NABL range.');
+      const count = Math.max(nabl.length, non.length, ulr.length);
+      const values = Array.from({length: count}, (_, i) => [nabl[i] || non[i] || '(unmatched)', ulr[i] || '-']);
+      rangePreview.innerHTML = '<strong>' + nabl.length + ' NABL, ' + non.length + ' NON-NABL, ' + ulr.length + ' ULR number(s) generated.</strong><ul>' + values.map(row => '<li>' + row[0] + ' &rarr; ' + row[1] + '</li>').join('') + '</ul>';
+      rangePreview.hidden = false; rangeReady.value = '1'; document.getElementById('editRange').hidden = false;
+    } catch (error) { rangeError(error.message); }
+  });
+  document.getElementById('editRange').addEventListener('click', () => { rangeReady.value = '0'; rangePreview.hidden = true; });
+  form.addEventListener('submit', event => { if (form.querySelector('input[name="bulk_mode"]:checked').value === 'range' && rangeReady.value !== '1') { event.preventDefault(); rangeError('Generate and review the range preview before saving.'); } });
+  const rows = document.querySelector('#bulkRows tbody');
+  const company = document.getElementById('bulkCompany');
+  const person = document.getElementById('bulkPerson');
+  const location = document.getElementById('bulkLocation');
+  const syncRowDefaults = row => {
+    const companyInput = row.querySelector('.bulk-company-row');
+    const personInput = row.querySelector('.bulk-person-row');
+    const locationInput = row.querySelector('.bulk-location-row');
+    if (companyInput && !companyInput.value) companyInput.value = company.value;
+    if (personInput && !personInput.value) personInput.value = person.value;
+    if (locationInput && !locationInput.value) locationInput.value = location.value;
+  };
+  const syncAll = () => rows.querySelectorAll('tr').forEach(syncRowDefaults);
+  document.getElementById('openBulkCreate').addEventListener('click', () => { dialog.showModal(); syncAll(); });
+  document.getElementById('closeBulkCreate').addEventListener('click', () => dialog.close());
+  document.getElementById('cancelBulkCreate').addEventListener('click', () => dialog.close());
+  [company, person, location].forEach(control => control.addEventListener('change', syncAll));
+  document.getElementById('addBulkRow').addEventListener('click', () => {
+    const row = rows.querySelector('tr').cloneNode(true);
+    row.querySelectorAll('input').forEach(input => input.value = '');
+    rows.appendChild(row);
+    syncRowDefaults(row);
+  });
+  rows.addEventListener('click', event => {
+    if (!event.target.classList.contains('remove-bulk-row')) return;
+    if (rows.querySelectorAll('tr').length === 1) return;
+    event.target.closest('tr').remove();
+  });
+  document.getElementById('bulkCreateForm').addEventListener('submit', event => {
+    syncAll();
+    const button = document.getElementById('saveBulkCreate');
+    button.disabled = true;
+    button.textContent = 'Saving...';
+  });
+})();
+</script>{% endblock %}

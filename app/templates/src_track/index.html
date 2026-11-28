@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block page_title %}Outward{% endblock %}
+{% block content %}
+<div class="track-page">
+  <div class="track-head">
+    <div><h2>Outward</h2><p class="muted">Track instruments sent outside and mark them received when they return.</p></div>
+    <div class="head-actions">
+      {% if current_user.has_permission('download_src_track') or current_user.is_superadmin %}
+      <a class="btn-secondary" href="{{ url_for('src_track.download_excel') }}"><i data-lucide="file-spreadsheet"></i> Download Excel</a>
+      {% endif %}
+      {% if current_user.has_permission('create_src_track') or current_user.is_superadmin %}
+      <a class="btn-primary" href="{{ url_for('src_track.new') }}"><i data-lucide="plus"></i> New Inquiry</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <form class="filter-card" method="get">
+    <div class="filter-grid">
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="Search SRC, job, instrument, asset, client, engineer">
+      <input type="text" name="month" value="{{ filters.month }}" placeholder="Month">
+      <select name="status">
+        <option value="">All Status</option>
+        <option value="out" {{ 'selected' if filters.status == 'out' else '' }}>Out</option>
+        <option value="received" {{ 'selected' if filters.status == 'received' else '' }}>Received</option>
+      </select>
+      <button class="btn-primary" type="submit"><i data-lucide="filter"></i> Filter</button>
+      <a class="btn-secondary" href="{{ url_for('src_track.index') }}">Clear</a>
+    </div>
+  </form>
+
+  {% if current_user.has_permission('create_src_track') or current_user.is_superadmin %}
+  <section class="third-party-card" style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:18px;box-shadow:0 12px 34px rgba(15,23,42,.08)">
+    <div class="section-head" style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px">
+      <div><h3>Third Party Instruments</h3><p class="muted">Select instruments marked Third Party and add them to Outward using their SRC details.</p></div>
+      <button class="btn-primary" type="button" id="openOutwardDetails"><i data-lucide="send"></i> Submit to Outward</button>
+    </div>
+    <form id="thirdPartyForm" method="post" action="{{ url_for('src_track.create_from_instruments') }}">
+      <div class="third-party-table-wrap" style="overflow-x:auto">
+        <table class="track-table third-party-table">
+          <thead><tr><th><input type="checkbox" id="selectAllThirdParty" aria-label="Select all"></th><th>SRC / Job</th><th>Instrument</th><th>Asset / Serial</th><th>Customer</th><th>Range</th><th>Location</th></tr></thead>
+          <tbody>
+            {% for instrument in third_party_instruments %}
+            <tr>
+              <td><input type="checkbox" name="instrument_ids" value="{{ instrument.id }}" aria-label="Select {{ instrument.instrument_name }}"></td>
+              <td><strong>{{ instrument.src_no }}</strong><br><span>{{ instrument.job_no or '-' }}</span></td>
+              <td>{{ instrument.instrument_name }}</td>
+              <td>{{ instrument.asset_code or instrument.serial_no or '-' }}</td>
+              <td>{{ instrument.customer_name }}</td>
+              <td>{{ instrument.inst_range or '-' }}</td>
+              <td>{{ instrument.calibration_location or 'Third Party' }}</td>
+            </tr>
+            {% else %}<tr><td colspan="7" class="empty">No unassigned Third Party instruments found.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </form>
+  </section>
+  {% endif %}
+
+  <dialog id="outwardDetailsDialog" class="outward-dialog">
+    <div class="dialog-head"><div><h3>Outward Company Details</h3><p class="muted">Enter the company receiving the selected instrument(s).</p></div><button type="button" id="cancelOutwardDetails" class="dialog-close" aria-label="Close">&times;</button></div>
+    <div class="dialog-fields"><label>Company Name *<input form="thirdPartyForm" name="outward_company" required placeholder="Company name"></label><label>Company Address *<textarea form="thirdPartyForm" name="outward_address" required rows="4" placeholder="Complete company address"></textarea></label></div>
+    <div class="dialog-actions"><button type="button" class="btn-secondary" id="cancelOutwardDetails2">Cancel</button><button type="submit" class="btn-primary" form="thirdPartyForm"><i data-lucide="send"></i> Submit to Outward</button></div>
+  </dialog>
+
+  <div class="table-card">
+    <table class="track-table">
+      <thead>
+        <tr>
+          <th>Sr.</th><th>Month</th><th>SRC / Job</th><th>Instrument</th><th>Range</th>
+          <th>Asset / Serial</th><th>M/s</th><th>Client</th><th>Client Address</th><th>Qty</th><th>Purpose</th>
+          <th>Dispatch To GCV</th><th>Received</th><th>Dispatch To Client</th><th>Engineer</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in tracks %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ item.month or '-' }}</td>
+          <td><strong>{{ item.src_no }}</strong><br><span>{{ item.job_no or '-' }}</span></td>
+          <td>{{ item.instrument_name }}</td>
+          <td>{{ item.instrument_range or '-' }}</td>
+          <td>{{ item.asset_serial_no or '-' }}</td>
+          <td>{{ item.display_recipient_name }}</td>
+          <td>{{ item.display_client_name or '-' }}</td>
+          <td>{{ item.display_client_address or '-' }}</td>
+          <td>{{ item.instrument_qty }}</td>
+          <td>{{ item.purpose }}</td>
+          <td>{{ item.dispatch_date_to_gc.strftime('%d/%m/%Y') if item.dispatch_date_to_gc else '-' }}</td>
+          <td>
+            {% if item.is_received %}
+              <span class="status ok">Received</span><br><small>{{ item.received_date.strftime('%d/%m/%Y') if item.received_date else '' }}</small>
+            {% else %}
+              <span class="status out">Out</span>
+            {% endif %}
+          </td>
+          <td>{{ item.dispatch_date_to_client.strftime('%d/%m/%Y') if item.dispatch_date_to_client else '-' }}</td>
+          <td>{{ item.engineer_name or '-' }}</td>
+          <td class="actions">
+            {% if not item.is_received and (current_user.has_permission('edit_src_track') or current_user.is_superadmin) %}
+            <form method="post" action="{{ url_for('src_track.mark_received', id=item.id) }}"><button title="Mark Received"><i data-lucide="check"></i></button></form>
+            {% endif %}
+            <a href="{{ url_for('src_track.barcode', id=item.id) }}" title="Barcode"><i data-lucide="barcode"></i></a>
+            {% if current_user.has_permission('download_src_track') or current_user.is_superadmin %}
+            <a href="{{ url_for('src_track.download_pdf', id=item.id) }}" title="PDF" target="_blank"><i data-lucide="file-text"></i></a>
+            {% endif %}
+            {% if current_user.has_permission('edit_src_track') or current_user.is_superadmin %}
+            <a href="{{ url_for('src_track.edit', id=item.id) }}" title="Edit"><i data-lucide="pencil"></i></a>
+            {% endif %}
+            {% if current_user.has_permission('delete_src_track') or current_user.is_superadmin %}
+            <form method="post" action="{{ url_for('src_track.delete', id=item.id) }}" data-confirm="Delete this SRC Track record?"><button title="Delete"><i data-lucide="trash-2"></i></button></form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="16" class="empty">No SRC Track records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const selectAllThirdParty=document.getElementById('selectAllThirdParty');
+if(selectAllThirdParty){selectAllThirdParty.addEventListener('change',()=>document.querySelectorAll('#thirdPartyForm input[name="instrument_ids"]').forEach(input=>input.checked=selectAllThirdParty.checked));}
+const outwardForm=document.getElementById('thirdPartyForm');
+const outwardDialog=document.getElementById('outwardDetailsDialog');
+document.getElementById('openOutwardDetails')?.addEventListener('click',()=>{
+  const selected=outwardForm?.querySelectorAll('input[name="instrument_ids"]:checked');
+  if(!selected?.length){alert('Select at least one Third Party instrument.');return;}
+  outwardDialog?.showModal();
+});
+document.getElementById('cancelOutwardDetails')?.addEventListener('click',()=>outwardDialog?.close());
+document.getElementById('cancelOutwardDetails2')?.addEventListener('click',()=>outwardDialog?.close());
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.track-page{display:flex;flex-direction:column;gap:20px}.track-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.track-head h2{margin:0;font-size:28px}.muted{color:#64748b}.head-actions{display:flex;gap:10px;flex-wrap:wrap}.filter-card,.table-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:18px;box-shadow:0 12px 34px rgba(15,23,42,.08)}.filter-grid{display:grid;grid-template-columns:minmax(260px,1fr) 130px 150px auto auto;gap:10px}.filter-grid input,.filter-grid select{height:42px;border:1px solid #cbd5e1;border-radius:12px;padding:0 12px}.btn-primary,.btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;text-decoration:none;padding:11px 15px;font-weight:800}.track-table{width:100%;border-collapse:collapse;font-size:13px}.track-table th{background:#f8fafc;color:#64748b;text-align:left;text-transform:uppercase;font-size:11px;letter-spacing:.04em;padding:10px;border-bottom:1px solid #e2e8f0}.track-table td{padding:10px;border-bottom:1px solid #e2e8f0;vertical-align:middle}.track-table td span{color:#64748b}.status{display:inline-flex;border-radius:999px;padding:5px 9px;font-weight:800;font-size:11px}.status.ok{background:#dcfce7;color:#166534}.status.out{background:#ffedd5;color:#9a3412}.actions{display:flex;gap:8px;align-items:center}.actions a,.actions button{height:32px;width:32px;border:0;border-radius:9px;background:#f1f5f9;color:#0f766e;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.actions form{margin:0}.empty{text-align:center;color:#64748b;padding:26px!important}@media(max-width:1100px){.table-card{overflow-x:auto}.filter-grid{grid-template-columns:1fr 1fr}}@media(max-width:640px){.track-head{align-items:flex-start;flex-direction:column}.filter-grid{grid-template-columns:1fr}}
+</style>
+<style>.outward-dialog{width:min(520px,calc(100% - 32px));border:0;border-radius:16px;padding:22px;box-shadow:0 20px 60px #0f172a55}.outward-dialog::backdrop{background:#0f172a66}.dialog-head,.dialog-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}.dialog-head h3{margin:0}.dialog-close{border:0;background:transparent;font-size:28px;cursor:pointer;color:#64748b}.dialog-fields{display:grid;gap:14px;margin:20px 0}.dialog-fields label{display:grid;gap:7px;font-size:12px;font-weight:800;color:#334155}.dialog-fields input,.dialog-fields textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font:inherit;font-weight:400}.dialog-actions{justify-content:flex-end}</style>
+{% endblock %}

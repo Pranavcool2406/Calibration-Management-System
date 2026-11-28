@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block page_title %}Master Trace{% endblock %}
+{% block content %}
+<div class="track-page">
+  <div class="track-head">
+    <div><h2>Master Trace</h2><p class="muted">Track master instruments sent outside and mark them received when returned.</p></div>
+    <div class="head-actions">
+      {% if current_user.has_permission('download_master_track') or current_user.is_superadmin %}
+      <a class="btn-secondary" href="{{ url_for('master_track.download_excel') }}"><i data-lucide="file-spreadsheet"></i> Download Excel</a>
+      <a class="btn-secondary" href="{{ url_for('master_track.download_pdf') }}" target="_blank"><i data-lucide="file-down"></i> Download PDF</a>
+      {% endif %}
+      {% if current_user.has_permission('create_master_track') or current_user.is_superadmin %}
+      <a class="btn-primary" href="{{ url_for('master_track.new') }}"><i data-lucide="plus"></i> New Entry</a>
+      {% endif %}
+    </div>
+  </div>
+  <form class="filter-card" method="get">
+    <div class="filter-grid">
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="Search master, asset code, company, remarks">
+      <select name="status">
+        <option value="">All Status</option>
+        <option value="out" {{ 'selected' if filters.status == 'out' else '' }}>Out</option>
+        <option value="received" {{ 'selected' if filters.status == 'received' else '' }}>Received</option>
+      </select>
+      <button class="btn-primary" type="submit"><i data-lucide="filter"></i> Filter</button>
+      <a class="btn-secondary" href="{{ url_for('master_track.index') }}">Clear</a>
+    </div>
+  </form>
+  <div class="table-card">
+    <table class="track-table">
+      <thead><tr><th>Sr.</th><th>Out / Dispatch Date</th><th>Master Instrument Name</th><th>Asset Code</th><th>Location / Company</th><th>Engineer</th><th>Received</th><th>Condition</th><th>Remarks</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for item in tracks %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ item.instrument_out_date.strftime('%d/%m/%Y') if item.instrument_out_date else '-' }}</td>
+          <td>{% if item.instrument_rows %}{% for row in item.instrument_rows %}<div>{{ row.instrument_name }}</div>{% endfor %}{% else %}{{ item.master_instrument_name }}{% endif %}</td>
+          <td>{% if item.instrument_rows %}{% for row in item.instrument_rows %}<div>{{ row.asset_code or '-' }}</div>{% endfor %}{% else %}{{ item.hnc_code or '-' }}{% endif %}</td>
+          <td>{{ item.location_company_name or '-' }}</td>
+          <td>{{ item.engineer_name or '-' }}</td>
+          <td>{% if item.is_received %}<span class="status ok">Received</span><br><small>{{ item.received_date.strftime('%d/%m/%Y') if item.received_date else '' }}{% if item.receiver_name %} by {{ item.receiver_name }}{% endif %}</small>{% else %}<span class="status out">Out</span>{% endif %}</td>
+          <td>{{ item.instrument_condition or '-' }}</td>
+          <td>{{ item.remarks or '-' }}</td>
+          <td class="actions">
+            {% if not item.is_received and (current_user.has_permission('edit_master_track') or current_user.is_superadmin) %}
+            <form method="post" action="{{ url_for('master_track.mark_received', id=item.id) }}" class="receive-master-form"><input type="hidden" name="engineer_name" value="{{ item.engineer_name or '' }}"><input type="hidden" name="receiver_name"><input type="hidden" name="instrument_condition"><button title="Mark Received"><i data-lucide="check"></i></button></form>
+            {% endif %}
+            <a href="{{ url_for('master_track.barcode', id=item.id) }}" title="Barcode"><i data-lucide="barcode"></i></a>
+            {% if current_user.has_permission('download_master_track') or current_user.is_superadmin %}
+            <a href="{{ url_for('master_track.download_record_pdf', id=item.id) }}" title="Print Master Trace" target="_blank"><i data-lucide="file-text"></i></a>
+            {% endif %}
+            {% if current_user.has_permission('edit_master_track') or current_user.is_superadmin %}
+            <a href="{{ url_for('master_track.edit', id=item.id) }}" title="Edit"><i data-lucide="pencil"></i></a>
+            {% endif %}
+            {% if current_user.has_permission('delete_master_track') or current_user.is_superadmin %}
+            <form method="post" action="{{ url_for('master_track.delete', id=item.id) }}" data-confirm="Delete this Master Trace record?"><button title="Delete"><i data-lucide="trash-2"></i></button></form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="empty">No Master Trace records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block extra_css %}
+<style>
+.track-page{display:flex;flex-direction:column;gap:20px}.track-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.track-head h2{margin:0;font-size:28px}.muted{color:#64748b}.head-actions{display:flex;gap:10px;flex-wrap:wrap}.filter-card,.table-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:18px;box-shadow:0 12px 34px rgba(15,23,42,.08)}.filter-grid{display:grid;grid-template-columns:minmax(260px,1fr) 150px auto auto;gap:10px}.filter-grid input,.filter-grid select{height:42px;border:1px solid #cbd5e1;border-radius:12px;padding:0 12px}.btn-primary,.btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;text-decoration:none;padding:11px 15px;font-weight:800}.track-table{width:100%;border-collapse:collapse;font-size:13px}.track-table th{background:#f8fafc;color:#64748b;text-align:left;text-transform:uppercase;font-size:11px;letter-spacing:.04em;padding:10px;border-bottom:1px solid #e2e8f0}.track-table td{padding:10px;border-bottom:1px solid #e2e8f0;vertical-align:middle}.status{display:inline-flex;border-radius:999px;padding:5px 9px;font-weight:800;font-size:11px}.status.ok{background:#dcfce7;color:#166534}.status.out{background:#ffedd5;color:#9a3412}.actions{display:flex;gap:8px;align-items:center}.actions a,.actions button{height:32px;width:32px;border:0;border-radius:9px;background:#f1f5f9;color:#0f766e;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.actions form{margin:0}.empty{text-align:center;color:#64748b;padding:26px!important}@media(max-width:1000px){.table-card{overflow-x:auto}.filter-grid{grid-template-columns:1fr 1fr}}@media(max-width:640px){.track-head{align-items:flex-start;flex-direction:column}.filter-grid{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.querySelectorAll('.receive-master-form').forEach(form=>{
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const engineer=window.prompt('Engineer name', form.querySelector('[name="engineer_name"]').value || '');
+    if(engineer===null)return;
+    const receiver=window.prompt('Receiver name *','');
+    if(receiver===null)return;
+    if(!receiver.trim()){ if(window.cmsAlert){window.cmsAlert('Receiver name is required.','error')} return; }
+    const condition=window.prompt('Instrument condition','OK');
+    if(condition===null)return;
+    form.querySelector('[name="engineer_name"]').value=engineer.trim();
+    form.querySelector('[name="receiver_name"]').value=receiver.trim();
+    form.querySelector('[name="instrument_condition"]').value=condition.trim() || 'OK';
+    form.submit();
+  });
+});
+</script>
+{% endblock %}

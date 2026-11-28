@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+{% block page_title %}Users{% endblock %}
+{% block content %}
+
+<style>
+    /* 🎨 iOS Light Theme Variables */
+    :root {
+        --primary-blue: #007AFF;
+        --accent-blue: #0A84FF;
+        --bg-color: #F5F5F7;
+        --card-bg: #FFFFFF;
+        --secondary-bg: #EFEFF4;
+        --text-primary: #000000;
+        --text-secondary: #6E6E73;
+        --text-muted: #8E8E93;
+        --input-border: #D1D1D6;
+        --success: #34C759;
+        --danger: #FF3B30;
+        --glass-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    /* 📐 Layout & Typography */
+    .users-container {
+        font-family: -apple-system, BlinkMacSystemFont, "San Francisco", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        padding: 40px 24px;
+        min-height: 100vh;
+        box-sizing: border-box;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* 🏷️ Header Section */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+
+    .page-header h2 {
+        font-size: 28px;
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: -0.5px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .page-header h2 i {
+        color: var(--primary-blue);
+    }
+
+    .btn-primary {
+        background: var(--primary-blue);
+        color: #FFFFFF;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease-in-out;
+        border: none;
+    }
+
+    .btn-primary:hover {
+        background: var(--accent-blue);
+        transform: scale(0.98);
+    }
+
+    /* 🧊 Table Card & Data Table */
+    .table-card {
+        background: var(--card-bg);
+        border-radius: 16px;
+        box-shadow: var(--glass-shadow);
+        overflow-x: auto; /* Handles responsiveness on smaller screens */
+        border: 1px solid var(--input-border);
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .data-table th {
+        background-color: var(--bg-color);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--input-border);
+    }
+
+    .data-table td {
+        padding: 16px;
+        font-size: 15px;
+        border-bottom: 1px solid var(--secondary-bg);
+        vertical-align: middle;
+    }
+
+    .data-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Badge Styling */
+    .superadmin-badge {
+        display: inline-block;
+        background-color: rgba(0, 122, 255, 0.1);
+        color: var(--primary-blue);
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-left: 8px;
+        vertical-align: middle;
+    }
+
+    /* 🔘 iOS Toggle Switch */
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 30px;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-color: var(--input-border);
+        transition: .3s cubic-bezier(0.4, 0.0, 0.2, 1);
+        border-radius: 30px;
+    }
+
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 26px;
+        width: 26px;
+        left: 2px;
+        bottom: 2px;
+        background-color: white;
+        transition: .3s cubic-bezier(0.4, 0.0, 0.2, 1);
+        border-radius: 50%;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    input:checked + .toggle-slider {
+        background-color: var(--success);
+    }
+
+    input:checked + .toggle-slider:before {
+        transform: translateX(20px);
+    }
+
+    input:disabled + .toggle-slider {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* ⚙️ Action Buttons */
+    .actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-icon {
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        font-size: 16px;
+        cursor: pointer;
+        transition: color 0.2s ease, transform 0.2s ease;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-icon:hover:not(:disabled) {
+        color: var(--primary-blue);
+        transform: scale(1.1);
+    }
+
+    .delete-user:hover:not(:disabled) {
+        color: var(--danger);
+    }
+
+    .btn-icon:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+</style>
+
+<div class="users-container">
+    <div class="page-header">
+        <h2><i data-lucide="users"></i> User Management</h2>
+        {% if current_user.has_permission('manage_users') %}
+        <a href="{{ url_for('users.create') }}" class="btn-primary">
+            <i data-lucide="plus-circle"></i> New User
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Group</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td><strong>{{ user.username }}</strong>{% if user.is_superadmin %} <span class="superadmin-badge">SuperAdmin</span>{% endif %}</td>
+                    <td>{{ user.full_name or '—' }}</td>
+                    <td>{{ user.email or '—' }}</td>
+                    <td>{{ user.group.name if user.group else '—' }}</td>
+                    <td>
+                        <label class="toggle-switch">
+                            <input type="checkbox" class="user-toggle" data-id="{{ user.id }}"
+                                {% if user.is_active %}checked{% endif %}
+                                {% if user.id == current_user.id or user.username == 'SuperAdmin' %}disabled{% endif %}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </td>
+                    <td class="actions">
+                        {% if current_user.has_permission('manage_users') %}
+                        <a href="{{ url_for('users.edit', user_id=user.id) }}" class="btn-icon" title="Edit">
+                            <i data-lucide="pencil"></i>
+                        </a>
+                        <button class="btn-icon delete-user" data-id="{{ user.id }}" data-name="{{ user.username }}"
+                            {% if user.id == current_user.id or user.username == 'SuperAdmin' %}disabled{% endif %}
+                            title="Delete">
+                            <i data-lucide="trash-2"></i>
+                        </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+// Toggle active status
+document.querySelectorAll('.user-toggle').forEach(toggle => {
+    toggle.addEventListener('change', function() {
+        const userId = this.dataset.id;
+        const isChecked = this.checked;
+        fetch(`/users/${userId}/toggle`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                if (window.cmsAlert) { window.cmsAlert(data.error, 'error'); }
+                this.checked = !isChecked;
+            }
+        })
+        .catch(() => location.reload());
+    });
+});
+
+// Delete user
+document.querySelectorAll('.delete-user').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const userId = this.dataset.id;
+        const userName = this.dataset.name;
+        const runDelete = function () {
+            fetch(`/users/${userId}/delete`, { method: 'POST' })
+                .then(() => location.reload())
+                .catch(() => location.reload());
+        };
+        if (window.cmsConfirm) {
+            window.cmsConfirm(`Delete user "${userName}"? This action cannot be undone.`).then(ok => { if (ok) runDelete(); });
+        } else {
+            runDelete();
+        }
+    });
+});
+</script>
+{% endblock %}

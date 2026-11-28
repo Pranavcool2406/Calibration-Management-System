@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block page_title %}Calibration History{% endblock %}
+{% block content %}
+<style>
+.history-page{max-width:1450px;margin:0 auto}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:18px}.head h2{margin:0 0 7px}.muted{color:#667085;font-size:13px;line-height:1.5}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 13px;border:0;border-radius:9px;text-decoration:none;font-weight:700}.secondary{background:#eef1f5;color:#1d2939}.primary{background:#007aff;color:#fff}.table-card{background:#fff;border:1px solid #e1e5ea;border-radius:14px;overflow-x:auto}.data-table{width:100%;border-collapse:collapse;min-width:980px}.data-table th{background:#f5f7fa;color:#475467;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:12px;border-bottom:1px solid #dfe3e8}.data-table td{padding:13px;border-bottom:1px solid #eaecf0;font-size:13px}.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#e0f2fe;color:#075985;font-size:11px;font-weight:800}.badge.approved{background:#dcfce7;color:#166534}.actions{display:flex;gap:8px;flex-wrap:wrap}.empty{text-align:center;padding:36px!important;color:#667085}
+</style>
+<div class="history-page">
+  <div class="head">
+    <div><h2><i data-lucide="history"></i> Calibration History</h2><p class="muted">Read-only list of recent submitted and approved calibrations. Pending calibration queue remains unchanged.</p></div>
+    <a class="btn secondary" href="{{ url_for('calibration.index') }}">Back to Calibration</a>
+  </div>
+  <div class="table-card">
+    <table class="data-table">
+      <thead><tr><th>SRC / Job</th><th>Instrument</th><th>Customer</th><th>Asset / Serial</th><th>Calibration Date</th><th>Due Date</th><th>Status</th><th>View</th></tr></thead>
+      <tbody>
+        {% for inst in instruments %}
+        {% set rec = inst.calibration_record %}
+        <tr>
+          <td><strong>{{ inst.src_no }}</strong><br><span class="muted">{{ inst.job_no }}</span></td>
+          <td>{{ inst.instrument_name }}<br><span class="muted">{{ inst.make or '-' }} / {{ inst.model or '-' }}</span></td>
+          <td>{{ inst.customer_name }}</td>
+          <td>{{ inst.asset_code }}<br><span class="muted">{{ inst.serial_no or '-' }}</span></td>
+          <td>{{ rec.date_of_calibration.strftime('%d/%m/%Y') if rec and rec.date_of_calibration else '-' }}</td>
+          <td>{{ rec.suggested_due_date.strftime('%d/%m/%Y') if rec and rec.suggested_due_date else '-' }}</td>
+          <td><span class="badge {{ 'approved' if inst.status == 'APPROVED' else '' }}">{{ inst.status.replace('_',' ') }}</span></td>
+          <td class="actions"><a class="btn primary" href="{{ url_for('calibration.view_record', instrument_id=inst.id) }}"><i data-lucide="eye"></i>View</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">No calibration history found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

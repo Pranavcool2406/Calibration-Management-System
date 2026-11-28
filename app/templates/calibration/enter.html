@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block page_title %}{{ instrument.instrument_name }} Calibration{% endblock %}
+{% block content %}
+<style>
+.cal-page{max-width:1480px;margin:0 auto}.workflow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}.workflow-step{background:#fff;border:1px solid #dfe3e8;border-radius:12px;padding:14px}.workflow-step.active{border-color:#007aff;background:#f0f7ff}.step-no{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#007aff;color:#fff;font-weight:700;margin-right:7px}.step-title{font-weight:700;font-size:13px}.step-text{display:block;color:#667085;font-size:12px;line-height:1.45;margin-top:7px}.panel{background:#fff;border:1px solid #e1e5ea;border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 4px 18px rgba(16,24,40,.045)}.panel.locked{opacity:.68}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}.panel h2,.panel h3{margin:0}.eyebrow{color:#007aff;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}.muted{color:#667085;font-size:13px;line-height:1.5}.summary-grid,.form-grid,.master-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.summary-item{background:#f7f8fa;border-radius:10px;padding:12px;min-height:54px}.summary-item span{display:block;color:#667085;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}.summary-item strong{font-size:14px;overflow-wrap:anywhere}.field{display:flex;flex-direction:column;min-width:0}.field label{font-size:13px;font-weight:600;color:#344054;margin:0 0 7px}.field input,.field select,.field textarea{width:100%;height:42px;box-sizing:border-box;padding:9px 12px;border:1px solid #cfd5dc;border-radius:9px;background:#fff;color:#101828;font:inherit}.field textarea{height:auto;min-height:84px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{outline:0;border-color:#007aff;box-shadow:0 0 0 3px rgba(0,122,255,.12)}.field small{color:#667085;font-size:11px;margin-top:5px;min-height:16px}.master-box{border:1px solid #dfe3e8;border-radius:12px;padding:16px;background:#fbfcfd}.master-detail{margin-top:10px;padding:10px;background:#fff;border-radius:8px;color:#475467;font-size:12px;line-height:1.55;min-height:57px}.parameter-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.parameter-chip{border:1px solid #dfe3e8;border-radius:10px;padding:10px;background:#fbfcfd;font-size:12px}.parameter-chip strong{display:block;color:#1d2939}.table-wrap{overflow:auto;border:1px solid #d5dce5;border-radius:8px;box-shadow:inset -18px 0 18px -20px rgba(16,24,40,.45);max-height:520px}.readings{width:max-content;min-width:100%;border-collapse:collapse;table-layout:fixed}.readings th{position:sticky;top:0;z-index:2;background:#eef3f8;color:#475467;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:10px 10px;border:1px solid #d5dce5;white-space:normal;min-width:150px}.readings td{padding:8px 10px;border:1px solid #e4e9f0;text-align:center;font-size:12px;background:#fff}.readings tbody tr:nth-child(even) td{background:#fbfcfe}.readings input{width:145px;height:36px;box-sizing:border-box;padding:7px 9px;border:1px solid #cad3df;border-radius:7px;background:#fff;color:#101828;font:inherit;text-align:center}.readings input[readonly]{background:#f4f7fa;color:#344054;border-color:#d9e0e8}.readings th:first-child,.readings td:first-child{position:sticky;left:0;z-index:3;min-width:78px;background:#f8fafc}.readings th:first-child{z-index:4;background:#eef3f8}.readings td:first-child input{width:56px;font-weight:700}.readings th:last-child,.readings td:last-child{position:sticky;right:0;z-index:3;min-width:86px;background:#fff}.readings th:last-child{z-index:4;background:#eef3f8}.readings .btn-danger{min-height:34px;border-radius:8px;background:#ef4444;color:#fff;padding:0 12px}.toolbar,.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.actions{justify-content:flex-end;margin-top:20px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 16px;border-radius:9px;border:0;text-decoration:none;font-weight:600;cursor:pointer}.btn-primary{background:#007aff;color:#fff}.btn-secondary{background:#eef1f5;color:#1d2939}.btn-danger{background:transparent;color:#b42318;padding:0 6px}.warning{padding:12px;border-radius:9px;background:#fffaeb;color:#7a2e0e;font-size:13px;margin-top:12px}.scroll-hint{color:#667085;font-size:12px;margin:0 0 8px}.full-field{margin-top:16px}@media(max-width:1100px){.workflow{grid-template-columns:repeat(2,1fr)}.summary-grid,.form-grid,.parameter-list{grid-template-columns:repeat(2,1fr)}.master-grid{grid-template-columns:1fr}}@media(max-width:700px){.workflow,.summary-grid,.form-grid,.parameter-list{grid-template-columns:1fr}.panel{padding:18px}.actions .btn{width:100%}}
+</style>
+<div class="cal-page">
+  <div class="workflow">
+    <div class="workflow-step"><span class="step-no">1</span><span class="step-title">SRC Inward</span><span class="step-text">Customer and instrument details are registered.</span></div>
+    <div class="workflow-step active"><span class="step-no">2</span><span class="step-title">Calibration</span><span class="step-text">Load the uploaded Excel format and record observations.</span></div>
+    <div class="workflow-step"><span class="step-no">3</span><span class="step-title">Technical Review</span><span class="step-text">Entered values are reviewed.</span></div>
+    <div class="workflow-step"><span class="step-no">4</span><span class="step-title">Approval</span><span class="step-text">Approval date becomes calibration date.</span></div>
+    <div class="workflow-step"><span class="step-no">5</span><span class="step-title">Report</span><span class="step-text">Certificate follows uploaded format columns.</span></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><div><div class="eyebrow">Unit Under Calibration</div><h2>{{ instrument.instrument_name }}</h2></div><span class="muted">Status: {{ instrument.status.replace('_', ' ') }}</span></div>
+    <div class="summary-grid">
+      <div class="summary-item"><span>SRC / Job</span><strong>{{ instrument.src_no }} / {{ instrument.job_no }}</strong></div>
+      <div class="summary-item"><span>Customer</span><strong>{{ instrument.customer_name }}</strong></div>
+      <div class="summary-item"><span>Asset / Serial</span><strong>{{ instrument.asset_code }} / {{ instrument.serial_no or '-' }}</strong></div>
+      <div class="summary-item"><span>Make / Model</span><strong>{{ instrument.make or '-' }} / {{ instrument.model or '-' }}</strong></div>
+      <div class="summary-item"><span>Range / Least Count</span><strong>{{ instrument.inst_range or '-' }} / {{ instrument.least_count or instrument.resolution or '-' }}</strong></div>
+      <div class="summary-item"><span>Accuracy / Discipline</span><strong>{{ instrument.accuracy or '-' }} / {{ instrument.discipline or '-' }}</strong></div>
+    </div>
+  </div>
+
+  <form method="POST" id="calibrationForm">
+    <div class="panel">
+      <div class="panel-head"><div><div class="eyebrow">Section A</div><h3>Conditions and Method</h3><p class="muted">Certificate Date is filled automatically on approval.</p></div></div>
+      <div class="form-grid">
+        <div class="field"><label>Temperature *</label><input name="env_temperature" required readonly value="{{ record.env_temperature or env_defaults[0] }}"></div>
+        <div class="field"><label>Humidity *</label><input name="humidity" required readonly value="{{ record.humidity or env_defaults[1] }}"></div>
+        <div class="field"><label>Calibration Location *</label><select name="calibration_location" required><option value="">Select location</option>{% for value in ['In Lab','On Site','Third Party'] %}<option value="{{ value }}" {% if (record.calibration_location or instrument.calibration_location or 'In Lab') == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+        <div class="field"><label>Procedure / Work Instruction *</label><input id="procedureStd" name="procedure_std" list="workInstructionList" required value="{{ record.procedure_std or '' }}" placeholder="GCPL/WI/..."><datalist id="workInstructionList">{% for wi in work_instructions %}<option value="{{ wi.doc_no }}">{{ wi.doc_no }} - {{ wi.instrument_type }}</option>{% endfor %}</datalist><small>Auto-filled from uploaded Excel format when available.</small></div>
+        <div class="field"><label>Calibration Date *</label><input id="calibrationDate" type="date" name="date_of_calibration" required value="{{ record.date_of_calibration.strftime('%Y-%m-%d') if record.date_of_calibration else '' }}"></div>
+        <div class="field"><label>Certificate Issue Date</label><input type="text" readonly value="{{ record.date_of_certificate_issue.strftime('%d-%m-%Y') if record.date_of_certificate_issue else '' }}" placeholder="Set on approval"></div>
+        <div class="field"><label>Next Calibration Date</label><input id="suggestedDueDate" type="date" name="suggested_due_date" readonly value="{{ record.suggested_due_date.strftime('%Y-%m-%d') if record.suggested_due_date else '' }}"></div>
+        <div class="field"><label>Unit *</label>{% set unit_value = record.pressure_unit or instrument.pressure_unit or unit_options[0] %}<input id="pressureUnit" name="pressure_unit" list="unitOptions" required value="{{ unit_value }}" placeholder="Select or type unit"><datalist id="unitOptions">{% for value in unit_options %}<option value="{{ value }}">{% endfor %}</datalist></div>
+      </div>
+    </div>
+
+    <div class="panel lockable">
+      <div class="panel-head"><div><div class="eyebrow">Section B</div><h3>Master Traceability</h3><p class="muted">Select up to 10 active traceable masters. The same master cannot be repeated.</p></div><a class="btn btn-secondary" href="{{ url_for('master.index') }}">Open Master Sheet</a></div>
+      <div class="master-grid">
+        {% set selected = record.master_instrument_ids or [] %}
+        {% for slot in range(1, 11) %}
+        <div class="master-box">
+          <div class="field"><label>Master {{ slot }} {% if slot == 1 %}*{% else %}(Optional){% endif %}</label>
+            <select class="master-select" name="master_ids" {% if slot == 1 %}required{% endif %}>
+              <option value="">Select traceable master</option>
+              {% for master in masters %}
+              <option value="{{ master.id }}" data-due="{{ master.suggested_due_date.strftime('%Y-%m-%d') if master.suggested_due_date else '' }}" data-cert="{{ master.certificate_no or '-' }}" data-range="{{ master.measurement_range or '-' }}" data-uncertainty="{{ master.expanded_uncertainty if master.expanded_uncertainty is not none else '-' }}" data-unit="{{ master.unit or '' }}" {% if selected|length >= slot and selected[slot-1]|int == master.id %}selected{% endif %}>{{ master.asset_code or master.instrument_no }} - {{ master.instrument_name }} - Due {{ master.suggested_due_date.strftime('%d/%m/%Y') if master.suggested_due_date else 'Missing' }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="master-detail">Select a master to view certificate, range, due date, and uncertainty.</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% if not masters %}<div class="warning">No active masters exist. Add or bulk-upload master data before calibration.</div>{% endif %}
+    </div>
+
+    <div class="panel lockable">
+      <div class="panel-head"><div><div class="eyebrow">Uploaded Excel Format</div><h3>Calibration Parameters</h3><p class="muted">Only columns detected in the uploaded Excel format are shown below.</p></div><a class="btn btn-secondary" href="{{ url_for('calibration.parameter_templates') }}">Manage Templates</a></div>
+      {% if template_columns %}
+      <div class="parameter-list">
+        {% for column in template_columns %}
+        <div class="parameter-chip"><strong>{{ column.parameter_name }}</strong><span>{{ column.unit or 'No unit' }}</span></div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="warning">No uploaded Excel calibration format is active for {{ instrument.instrument_name }}. Upload the format before finalizing calibration.</div>
+      {% endif %}
+    </div>
+
+    <div class="panel lockable">
+      <div class="panel-head"><div><div class="eyebrow">Section C</div><h3>Calibration Observations</h3><p class="muted">The table structure comes from the uploaded Excel format.</p></div>{% if template_columns %}<div class="toolbar"><button type="button" class="btn btn-secondary" id="addRow"><i data-lucide="plus"></i>Add Row</button></div>{% endif %}</div>
+      {% if template_columns %}
+      <p class="scroll-hint"><i data-lucide="move-horizontal"></i> Scroll sideways to see all uploaded format columns.</p>
+      <div class="table-wrap"><table class="readings" id="readingsTable"><thead><tr>{% for column in template_columns %}<th>{{ column.parameter_name }}</th>{% endfor %}<th>Action</th></tr></thead><tbody>
+      {% for r in record.readings or [{}] %}<tr>
+        {% for column in template_columns %}<td><input type="text" name="reading_{{ column.key }}[]" value="{{ r.get(column.key, '') if r else '' }}" data-col-name="{{ column.parameter_name|lower }}" {% if column.readonly %}readonly class="auto-calc"{% endif %} {% if column.required %}required{% endif %}></td>{% endfor %}
+        <td><button type="button" class="btn btn-danger remove-row">Remove</button></td>
+      </tr>{% endfor %}
+      </tbody></table></div>
+      {% endif %}
+      <div class="field full-field"><label>Technical Remarks (Optional)</label><textarea name="remarks" placeholder="Optional - record adjustments, abnormalities, limitations, or other technical observations.">{{ record.remarks or '' }}</textarea></div>
+      <div class="actions"><a class="btn btn-secondary" href="{{ url_for('calibration.index') }}">Cancel</a><button class="btn btn-secondary" type="submit" name="action" value="draft"><i data-lucide="save"></i>Save Draft</button><button class="btn btn-primary" type="submit" name="action" value="submit"><i data-lucide="send"></i>Finalize and Submit</button></div>
+    </div>
+  </form>
+</div>
+<script>
+const tbody=document.querySelector('#readingsTable tbody');
+const masterSelects=[...document.querySelectorAll('.master-select')];
+const srcAccuracyLimit=parseFloat(String({{ (instrument.accuracy or '')|tojson }}).replace(/[^0-9.\-]+/g,''));
+function isSnoName(name){return name==='sno.'||name==='sno'||name.includes('serial')}
+function rowHtml(){const first=tbody.rows[0];const row=first.cloneNode(true);row.querySelectorAll('input').forEach(input=>{const name=input.dataset.colName||'';input.value=isSnoName(name)?String(tbody.rows.length+1):''});return row.outerHTML}
+function masterInfo(select){const option=select.selectedOptions[0],box=select.closest('.master-box').querySelector('.master-detail');if(!option.value){box.textContent='Select a master to view certificate, range, due date, and uncertainty.';return}box.innerHTML=`<strong>Certificate:</strong> ${option.dataset.cert}<br><strong>Range:</strong> ${option.dataset.range} | <strong>Due:</strong> ${option.dataset.due || 'Missing'} | <strong>U(k=2):</strong> ${option.dataset.uncertainty} ${option.dataset.unit}`}
+function validateMasters(){const used=masterSelects.map(s=>s.value).filter(Boolean);masterSelects.forEach(select=>{[...select.options].forEach(option=>{if(!option.value)return;option.disabled=used.includes(option.value)&&option.value!==select.value});masterInfo(select)})}
+function addDays(dateText,days){if(!dateText)return'';const parts=dateText.split('-').map(Number);const date=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]));date.setUTCDate(date.getUTCDate()+days);return date.toISOString().slice(0,10)}
+function syncDueDate(){document.getElementById('suggestedDueDate').value=addDays(document.getElementById('calibrationDate').value,364)}
+function numberFrom(input){const v=parseFloat((input?.value||'').replace(/,/g,''));return Number.isFinite(v)?v:null}
+function setAuto(row, matcher, value){const input=[...row.querySelectorAll('input[data-col-name]')].find(el=>matcher(el.dataset.colName||''));if(input&&input.classList.contains('auto-calc'))input.value=value}
+function firstInput(row, tests){return [...row.querySelectorAll('input[data-col-name]')].find(el=>tests.some(test=>test(el.dataset.colName||'')))}
+function tidyNumber(value,places){return value.toFixed(places).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')}
+function calcRow(row){
+  const uuc=firstInput(row,[n=>n.includes('uuc'),n=>n.includes('duc')]);
+  const std=firstInput(row,[n=>n.includes('std value'),n=>n.includes('standard value'),n=>n.includes('master value')]);
+  const limit=firstInput(row,[n=>n.includes('acceptance'),n=>n.includes('tolerance'),n=>n.includes('limit')]);
+  const m1=firstInput(row,[n=>/\bm1\b|set-?1/.test(n)]);
+  const m2=firstInput(row,[n=>/\bm2\b|set-?2/.test(n)]);
+  const m3=firstInput(row,[n=>/\bm3\b|set-?3/.test(n)]);
+  const u=numberFrom(uuc), s=numberFrom(std), lim=numberFrom(limit), a=numberFrom(m1), b=numberFrom(m2), c=numberFrom(m3);
+  let err=null;
+  if(u!==null&&s!==null){err=u-s;setAuto(row,n=>n.includes('error')||n.includes('deviation'),tidyNumber(err,3))}
+  const result=firstInput(row,[n=>n.includes('result'),n=>n.includes('pass')&&n.includes('fail')]);
+  if(result){
+    const effectiveLimit=lim!==null?lim:(Number.isFinite(srcAccuracyLimit)?srcAccuracyLimit:null);
+    if(err!==null&&effectiveLimit!==null){result.value=Math.abs(err)<=Math.abs(effectiveLimit)?'PASS':'FAIL'}
+    else if(!result.value){result.value='PASS'}
+  }
+  if(a!==null&&b!==null&&c!==null){
+    const mean=(((a+c)/2)+b)/2;
+    setAuto(row,n=>n.includes('mean')||n.includes('average'),tidyNumber(mean,4));
+    setAuto(row,n=>n.includes('repeatability'),tidyNumber(Math.abs(c-a),4));
+    setAuto(row,n=>n.includes('hysteresis'),tidyNumber(Math.abs(b-a),4));
+  }
+}
+function renumberRows(){document.querySelectorAll('#readingsTable tbody tr').forEach((row,index)=>{row.querySelectorAll('input[data-col-name]').forEach(input=>{if(isSnoName(input.dataset.colName||''))input.value=String(index+1)})})}
+function calcAll(){renumberRows();document.querySelectorAll('#readingsTable tbody tr').forEach(calcRow)}
+function toggleProcedureLock(){const locked=!document.getElementById('procedureStd').value;document.querySelectorAll('.lockable').forEach(panel=>{panel.classList.toggle('locked',locked);panel.querySelectorAll('input,select,textarea,button').forEach(control=>{if(control.id!=='procedureStd')control.disabled=locked})})}
+if(tbody){document.getElementById('addRow').addEventListener('click',()=>{tbody.insertAdjacentHTML('beforeend',rowHtml());calcAll()});tbody.addEventListener('input',event=>{if(event.target.matches('input[data-col-name]')){renumberRows();calcRow(event.target.closest('tr'))}});tbody.addEventListener('click',event=>{if(event.target.classList.contains('remove-row')&&tbody.rows.length>1){event.target.closest('tr').remove();calcAll()}});calcAll()}
+masterSelects.forEach(select=>select.addEventListener('change',validateMasters));document.getElementById('calibrationDate').addEventListener('change',()=>{validateMasters();syncDueDate()});document.getElementById('procedureStd').addEventListener('input',toggleProcedureLock);validateMasters();syncDueDate();toggleProcedureLock();
+document.getElementById('calibrationForm').addEventListener('submit',event=>{const used=masterSelects.map(s=>s.value).filter(Boolean);if(used.length!==new Set(used).size){event.preventDefault();if(window.cmsAlert){window.cmsAlert('The same master cannot be selected twice.','error')}}});
+</script>
+{% endblock %}

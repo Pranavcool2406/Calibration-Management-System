@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block page_title %}Edit {{ group.name }}{% endblock %}
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <h2>Edit Group: {{ group.name }}</h2>
+        <form method="POST">
+            <div class="form-group">
+                <label>Group Name *</label>
+                <input type="text" name="name" value="{{ group.name }}" required>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="3">{{ group.description or '' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label>Permissions (Yes/No)</label>
+                <div class="permissions-list">
+                    {% for module, perms in modules.items() %}
+                    <div class="module-group">
+                        <div class="module-title">{{ module|capitalize }}</div>
+                        {% for p in perms %}
+                        <div class="permission-row">
+                            <div>
+                                <span class="permission-name">{{ p.display_name }}</span>
+                                <span class="permission-module">{{ p.name }}</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" name="permissions" value="{{ p.id }}"
+                                    {% if p.id in group_perm_ids %}checked{% endif %}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="form-buttons">
+                <button type="submit" class="btn-primary">Save Changes</button>
+                <a href="{{ url_for('groups.index') }}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.permissions-list{display:grid;gap:14px;max-height:520px;overflow-y:auto;background:#fff;border:1px solid #d1d5db;border-radius:12px;padding:12px}.module-group{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;border:1px solid #e5e7eb;border-radius:12px;padding:12px;background:#fff}.module-title{grid-column:1/-1;background:#f8fafc;padding:8px 12px;border:1px solid #eef2f7;border-radius:10px;color:#64748b;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}.permission-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;padding:12px;border:1px solid #eef2f7;border-radius:12px;background:#fafafa}.permission-name{display:block;color:#0f172a;font-size:14px;font-weight:800;line-height:1.25}.permission-module{display:block;margin-top:3px;color:#64748b;font-size:12px;font-weight:700}.toggle-switch{position:relative;display:inline-block;width:50px;height:30px;flex:0 0 auto}.toggle-switch input{opacity:0;width:0;height:0}.toggle-slider{position:absolute;cursor:pointer;inset:0;background:#d1d5db;border-radius:999px;transition:.18s ease}.toggle-slider:before{content:"";position:absolute;width:26px;height:26px;left:2px;bottom:2px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(15,23,42,.18);transition:.18s ease}.toggle-switch input:checked + .toggle-slider{background:#2563eb}.toggle-switch input:checked + .toggle-slider:before{transform:translateX(20px)}
+</style>
+{% endblock %}

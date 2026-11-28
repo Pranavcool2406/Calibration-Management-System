@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block page_title %}Calibration Parameter Templates{% endblock %}
+{% block content %}
+<div class="template-page">
+  <div class="page-head">
+    <div>
+      <h2>Calibration Parameter Templates</h2>
+      <p class="muted">Upload discipline and instrument-type Excel templates, or import certificate-format workbooks and ZIP files. Certificate formats are scanned for Parameter rows automatically.</p>
+    </div>
+    <a class="btn secondary" href="{{ url_for('calibration.index') }}">Back to Calibration</a>
+  </div>
+
+  <form class="card upload-card" method="POST" enctype="multipart/form-data">
+    <div class="grid">
+      <div class="field"><label>Discipline</label><input name="discipline" placeholder="Pressure"></div>
+      <div class="field"><label>Instrument Type</label><input name="instrument_type" placeholder="Pressure Gauge"></div>
+      <div class="field"><label>Excel Template</label><input type="file" name="parameter_file" accept=".xlsx" required></div>
+    </div>
+    <div class="actions"><button class="btn primary" type="submit"><i data-lucide="upload"></i>Upload Template</button></div>
+  </form>
+
+  <form class="card upload-card" method="POST" enctype="multipart/form-data" action="{{ url_for('calibration.import_parameter_zip') }}">
+    <div class="grid">
+      <div class="field"><label>Sample Certificate ZIP</label><input type="file" name="certificate_zip" accept=".zip" required></div>
+    </div>
+    <div class="actions"><button class="btn primary" type="submit"><i data-lucide="inbox"></i>Import Certificate ZIP</button></div>
+  </form>
+
+  <div class="card">
+    <table class="data-table">
+      <thead><tr><th>Discipline</th><th>Instrument Type</th><th>File</th><th>Parameters</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for template in templates %}
+        <tr>
+          <td>{{ template.discipline }}</td>
+          <td>{{ template.instrument_type }}</td>
+          <td>{{ template.filename or '-' }}</td>
+          <td>{{ (template.parameters or [])|length }}</td>
+          <td><span class="badge">{{ 'Active' if template.is_active else 'Inactive' }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty">No parameter templates uploaded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.template-page{max-width:1200px;margin:0 auto}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:18px}.page-head h2{margin:0 0 8px}.muted{color:#667085;font-size:13px;line-height:1.5}.card{background:#fff;border:1px solid #dfe3e8;border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:0 4px 18px rgba(16,24,40,.045)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:7px}.field label{font-size:12px;font-weight:700;color:#475467;text-transform:uppercase;letter-spacing:.04em}.field input{height:40px;border:1px solid #cfd5dc;border-radius:10px;padding:8px 10px;font:inherit}.actions{display:flex;justify-content:flex-end;margin-top:16px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;border:0;border-radius:9px;text-decoration:none;font-weight:600;cursor:pointer}.primary{background:#007aff;color:#fff}.secondary{background:#eef1f5;color:#1d2939}.data-table{width:100%;border-collapse:collapse}.data-table th{background:#f5f7fa;color:#475467;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:12px;border-bottom:1px solid #dfe3e8}.data-table td{padding:12px;border-bottom:1px solid #eaecf0;font-size:13px}.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#ecfdf3;color:#067647;font-size:11px;font-weight:700}.empty{text-align:center;color:#667085;padding:28px!important}@media(max-width:800px){.page-head{flex-direction:column}.grid{grid-template-columns:1fr}.actions .btn{width:100%}}
+</style>
+{% endblock %}

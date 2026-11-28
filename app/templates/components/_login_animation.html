@@ -1,0 +1,41 @@
+<div id="gc-login-splash" class="gc-login-splash" aria-hidden="true">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="40 55 320 295" role="img" aria-label="GC - Logically Ahead">
+    <defs>
+      <linearGradient id="gcGlobe" gradientUnits="userSpaceOnUse" x1="0" y1="73" x2="0" y2="297"><stop offset="0" stop-color="#0a80c8"/><stop offset="0.55" stop-color="#0b5fa6"/><stop offset="1" stop-color="#0c2a5c"/></linearGradient>
+      <linearGradient id="gcLetters" gradientUnits="userSpaceOnUse" x1="0" y1="158" x2="0" y2="212"><stop offset="0" stop-color="#2a73b3"/><stop offset="1" stop-color="#14467f"/></linearGradient>
+      <clipPath id="gcCaps"><rect x="60" y="60" width="280" height="93"/><rect x="60" y="217" width="280" height="93"/></clipPath>
+      <path id="gcArc" d="M 78.8 255 A 140 140 0 0 0 321.2 255" fill="none"/>
+      <mask id="gcReveal" maskUnits="userSpaceOnUse" x="40" y="200" width="320" height="160"><path class="gc-reveal" d="M 70.1 260 A 150 150 0 0 0 329.9 260" pathLength="1" fill="none" stroke="#fff" stroke-width="60"/></mask>
+    </defs>
+    <style>
+      .gc-logo{transform-origin:200px 190px;animation:gc-settle 2.6s cubic-bezier(.2,.7,.2,1) both}.gc-d{stroke-dasharray:1;stroke-dashoffset:0;fill:none;stroke-linecap:round}.gc-reveal{stroke-dasharray:1;stroke-dashoffset:0}.gc-ring{stroke:url(#gcGlobe);stroke-width:5;animation:gc-draw 1s cubic-bezier(.65,0,.25,1) both}.gc-lat{stroke:url(#gcGlobe);stroke-width:4;animation:gc-draw .6s ease-out both}.gc-mer{stroke:url(#gcGlobe);stroke-width:4;animation:gc-draw .9s ease-out both}.gc-ltr{stroke:url(#gcLetters);stroke-width:12;stroke-linecap:butt;stroke-linejoin:round;animation:gc-draw .55s cubic-bezier(.5,0,.2,1) both}.gc-tag{fill:#16386e;font:400 20px "Century Gothic","Segoe UI","Helvetica Neue",Arial,sans-serif;letter-spacing:2.6px}.gc-tagwrap{animation:gc-fade .5s ease-out 1.95s both}.gc-reveal{animation:gc-sweep .95s cubic-bezier(.4,0,.2,1) 1.95s both}@keyframes gc-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes gc-sweep{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes gc-fade{from{opacity:0}to{opacity:1}}@keyframes gc-settle{from{transform:scale(.93)}to{transform:scale(1)}}
+      @media (prefers-reduced-motion:reduce){.gc-logo,.gc-ring,.gc-lat,.gc-mer,.gc-ltr,.gc-tagwrap,.gc-reveal{animation:none!important}}
+    </style>
+    <g class="gc-logo">
+      <circle class="gc-d gc-ring" cx="200" cy="185" r="112" pathLength="1" transform="rotate(-90 200 185)"/>
+      <g clip-path="url(#gcCaps)"><ellipse class="gc-d gc-mer" style="animation-delay:.55s" cx="200" cy="185" rx="38" ry="112" pathLength="1"/><ellipse class="gc-d gc-mer" style="animation-delay:.7s" cx="200" cy="185" rx="78" ry="112" pathLength="1"/></g>
+      <path class="gc-d gc-lat" style="animation-delay:.5s" d="M 102.4 130 Q 200 160 297.6 130" pathLength="1"/><path class="gc-d gc-lat" style="animation-delay:.65s" d="M 127.1 100 Q 200 126 272.9 100" pathLength="1"/><path class="gc-d gc-lat" style="animation-delay:.8s" d="M 102.4 240 Q 200 210 297.6 240" pathLength="1"/><path class="gc-d gc-lat" style="animation-delay:.95s" d="M 127.1 270 Q 200 244 272.9 270" pathLength="1"/>
+      <path class="gc-d gc-ltr" style="animation-delay:1.2s" d="M 190 164 H 141 Q 131 164 131 174 V 196 Q 131 206 141 206 H 185 V 187 H 160" pathLength="1"/><path class="gc-d gc-ltr" style="animation-delay:1.45s" d="M 276 164 H 226 Q 216 164 216 174 V 196 Q 216 206 226 206 H 276" pathLength="1"/>
+      <g mask="url(#gcReveal)"><g class="gc-tagwrap"><text class="gc-tag"><textPath href="#gcArc" startOffset="50%" text-anchor="middle">Logically Ahead</textPath></text></g></g>
+    </g>
+  </svg>
+</div>
+<style>
+  .gc-login-splash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:rgba(255,255,255,.14);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:1;transition:opacity .6s ease;pointer-events:auto}
+  .gc-login-splash.gc-login-splash-out{opacity:0;pointer-events:none}
+  .gc-login-splash svg{width:min(60vmin,420px);height:auto;display:block}
+  @media (prefers-reduced-motion:reduce){.gc-login-splash{transition:opacity .15s ease}.gc-login-splash svg{width:min(48vmin,320px)}}
+</style>
+<script>
+(()=>{
+  const splash=document.getElementById('gc-login-splash');
+  if(!splash)return;
+  const markup=splash.innerHTML;
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const holdMs=reduced?250:3600;
+  let hideTimer;
+  const finish=()=>{splash.classList.add('gc-login-splash-out');clearTimeout(hideTimer);setTimeout(()=>splash.remove(),reduced?180:650)};
+  splash.innerHTML=markup;
+  hideTimer=setTimeout(finish,holdMs);
+})();
+</script>

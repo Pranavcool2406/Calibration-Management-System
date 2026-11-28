@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block page_title %}Upload Report Format{% endblock %}
+{% block content %}
+
+<style>
+    /* 🎨 iOS Light Theme Variables */
+    :root {
+        --primary-blue: #007AFF;
+        --accent-blue: #0A84FF;
+        --bg-color: #F5F5F7;
+        --card-bg: #FFFFFF;
+        --secondary-bg: #EFEFF4;
+        --text-primary: #000000;
+        --text-secondary: #6E6E73;
+        --text-muted: #8E8E93;
+        --input-border: #D1D1D6;
+        --success: #34C759;
+        --danger: #FF3B30;
+        --glass-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    /* 📐 Layout & Typography */
+    .form-container {
+        font-family: -apple-system, BlinkMacSystemFont, "San Francisco", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        display: flex;
+        justify-content: center;
+        padding: 40px 24px;
+        min-height: 100vh;
+        box-sizing: border-box;
+    }
+
+    .form-card {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 32px;
+        width: 100%;
+        max-width: 600px;
+        box-shadow: var(--glass-shadow);
+    }
+
+    .form-card h2 {
+        font-size: 28px;
+        font-weight: 600;
+        margin-top: 0;
+        margin-bottom: 12px;
+        letter-spacing: -0.5px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .form-card h2 i {
+        color: var(--primary-blue);
+    }
+
+    .description-text {
+        font-size: 15px;
+        color: var(--text-secondary);
+        line-height: 1.5;
+        margin-bottom: 24px;
+    }
+
+    /* Inline Code Styling */
+    code {
+        background: var(--secondary-bg);
+        color: var(--primary-blue);
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: 13.5px;
+    }
+
+    /* 🧊 Input Fields */
+    .form-group {
+        margin-bottom: 24px;
+    }
+
+    .form-group > label {
+        display: block;
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+        font-weight: 500;
+        padding-left: 4px;
+    }
+
+    /* Custom iOS File Input Styling */
+    input[type="file"] {
+        width: 100%;
+        padding: 12px;
+        border-radius: 12px;
+        border: 2px dashed var(--input-border);
+        background-color: var(--bg-color);
+        color: var(--text-secondary);
+        font-size: 15px;
+        box-sizing: border-box;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    input[type="file"]:hover {
+        border-color: var(--primary-blue);
+        background-color: rgba(0, 122, 255, 0.02);
+    }
+
+    input[type="file"]::file-selector-button {
+        background: var(--card-bg);
+        border: 1px solid var(--input-border);
+        padding: 8px 16px;
+        border-radius: 8px;
+        color: var(--primary-blue);
+        font-weight: 500;
+        cursor: pointer;
+        margin-right: 16px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        transition: all 0.2s ease;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+        background: var(--secondary-bg);
+    }
+
+    /* 🚀 Buttons */
+    .form-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 32px;
+    }
+
+    .btn-primary, 
+    .btn-secondary {
+        flex: 1;
+        padding: 14px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 500;
+        text-align: center;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        box-sizing: border-box;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: var(--primary-blue);
+        color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+        background: var(--accent-blue);
+        transform: scale(0.98);
+    }
+
+    .btn-secondary {
+        background: var(--secondary-bg);
+        color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+        background: #E5E5EA;
+        transform: scale(0.98);
+    }
+
+    /* 🟢 Alert Banner */
+    .alert-success {
+        background: rgba(52, 199, 89, 0.12);
+        color: #248A3D;
+        padding: 16px;
+        border-radius: 12px;
+        margin-top: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .alert-success-text {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-sm {
+        background: var(--card-bg);
+        color: var(--danger);
+        padding: 6px 14px;
+        border-radius: 40px; /* Pill shape */
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        transition: all 0.2s ease;
+    }
+
+    .btn-sm:hover {
+        transform: scale(0.96);
+    }
+</style>
+
+<div class="form-container">
+    <div class="form-card">
+        <h2><i data-lucide="upload"></i> Upload Report Format</h2>
+        <p class="description-text">
+            Upload the pressure-gauge Excel certificate format (<code>.xlsx</code>) to generate completed reports in the same layout. HTML remains supported for PDF certificates.
+        </p>
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Choose Excel or HTML format</label>
+                <input type="file" name="template_file" accept=".xlsx,.html" required>
+            </div>
+            <div class="form-buttons">
+                <button type="submit" class="btn-primary"><i data-lucide="cloud-upload"></i> Upload</button>
+                <a href="{{ url_for('reports.index') }}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+        
+        {% if custom_exists or excel_exists %}
+        <div class="alert-success">
+            <div class="alert-success-text">
+                <i data-lucide="check-circle"></i>
+                Excel: {{ 'Active' if excel_exists else 'Not uploaded' }} | PDF HTML: {{ 'Active' if custom_exists else 'Default' }}
+            </div>
+            <form method="POST" action="{{ url_for('reports.reset_format') }}"><button type="submit" class="btn-sm">Reset formats</button></form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block page_title %}Create Group{% endblock %}
+{% block content %}
+
+<style>
+    /* 🎨 iOS Light Theme Variables */
+    :root {
+        --primary-blue: #007AFF;
+        --accent-blue: #0A84FF;
+        --bg-color: #F5F5F7;
+        --card-bg: #FFFFFF;
+        --secondary-bg: #EFEFF4;
+        --text-primary: #000000;
+        --text-secondary: #6E6E73;
+        --text-muted: #8E8E93;
+        --input-border: #D1D1D6;
+        --success: #34C759;
+        --glass-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    /* 📐 Layout & Typography */
+    .form-container {
+        font-family: -apple-system, BlinkMacSystemFont, "San Francisco", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        display: flex;
+        justify-content: center;
+        padding: 40px 24px;
+        min-height: 100vh;
+        box-sizing: border-box;
+    }
+
+    .form-card {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 32px;
+        width: 100%;
+        max-width: 600px;
+        box-shadow: var(--glass-shadow);
+    }
+
+    .form-card h2 {
+        font-size: 28px;
+        font-weight: 600;
+        margin-top: 0;
+        margin-bottom: 24px;
+        letter-spacing: -0.5px;
+    }
+
+    /* 🧊 Input Fields */
+    .form-group {
+        margin-bottom: 24px;
+    }
+
+    .form-group > label {
+        display: block;
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+        font-weight: 500;
+        padding-left: 4px;
+    }
+
+    input[type="text"], 
+    textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--input-border);
+        background-color: transparent;
+        font-size: 16px;
+        font-family: inherit;
+        box-sizing: border-box;
+        transition: all 0.25s ease-in-out;
+    }
+
+    input[type="text"]:focus, 
+    textarea:focus {
+        border-color: var(--primary-blue);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
+    }
+
+    textarea {
+        resize: vertical;
+    }
+
+    /* 📋 Permissions List (iOS Grouped Table View Style) */
+    .permissions-list {
+        display: grid;
+        gap: 14px;
+        max-height: 520px;
+        overflow-y: auto;
+        background: var(--card-bg);
+        border: 1px solid var(--input-border);
+        border-radius: 12px;
+        padding: 12px;
+    }
+
+    .module-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 10px;
+        border: 1px solid var(--input-border);
+        border-radius: 12px;
+        padding: 12px;
+        background: #fff;
+    }
+
+    .module-title {
+        grid-column: 1 / -1;
+        background: var(--bg-color);
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border: 1px solid var(--secondary-bg);
+        border-radius: 10px;
+    }
+
+    .permission-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        min-height: 68px;
+        padding: 12px;
+        border: 1px solid var(--secondary-bg);
+        border-radius: 12px;
+        background: #FAFAFA;
+    }
+
+    .permission-name {
+        display: block;
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .permission-module {
+        display: block;
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    /* 🔘 iOS Toggle Switch */
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 30px;
+        flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-color: var(--input-border);
+        transition: .3s cubic-bezier(0.4, 0.0, 0.2, 1);
+        border-radius: 30px;
+    }
+
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 26px;
+        width: 26px;
+        left: 2px;
+        bottom: 2px;
+        background-color: white;
+        transition: .3s cubic-bezier(0.4, 0.0, 0.2, 1);
+        border-radius: 50%;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    input:checked + .toggle-slider {
+        background-color: var(--success);
+    }
+
+    input:checked + .toggle-slider:before {
+        transform: translateX(20px);
+    }
+
+    /* 🚀 Buttons */
+    .form-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 32px;
+    }
+
+    .btn-primary, 
+    .btn-secondary {
+        flex: 1; /* Makes buttons equal width */
+        padding: 14px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 500;
+        text-align: center;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        box-sizing: border-box;
+    }
+
+    .btn-primary {
+        background: var(--primary-blue);
+        color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+        background: var(--accent-blue);
+        transform: scale(0.98);
+    }
+
+    .btn-secondary {
+        background: var(--secondary-bg);
+        color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+        background: #E5E5EA;
+        transform: scale(0.98);
+    }
+</style>
+
+<div class="form-container">
+    <div class="form-card">
+        <h2>Create New Group</h2>
+        <form method="POST">
+            <div class="form-group">
+                <label>Group Name *</label>
+                <input type="text" name="name" placeholder="Enter group name" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="3" placeholder="Optional group description"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Permissions (Yes/No)</label>
+                <div class="permissions-list">
+                    {% for module, perms in modules.items() %}
+                    <div class="module-group">
+                        <div class="module-title">{{ module|capitalize }}</div>
+                        {% for p in perms %}
+                        <div class="permission-row">
+                            <div>
+                                <span class="permission-name">{{ p.display_name }}</span>
+                                <span class="permission-module">{{ p.name }}</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" name="permissions" value="{{ p.id }}">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="form-buttons">
+                <button type="submit" class="btn-primary">Create Group</button>
+                <a href="{{ url_for('groups.index') }}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

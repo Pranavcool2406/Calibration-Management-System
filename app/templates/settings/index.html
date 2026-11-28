@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block page_title %}Settings{% endblock %}
+{% block content %}
+<div class="ds-page settings-page">
+  <div class="ds-page-head">
+    <div>
+      <p class="ds-eyebrow">Configuration</p>
+      <h1>Application Settings</h1>
+      <p class="ds-page-copy">Maintain Non-NABL numbering and unit values used during calibration.</p>
+    </div>
+  </div>
+
+  <section class="settings-panel active" id="tab-numbering">
+    <form method="POST" class="ds-card">
+      <input type="hidden" name="action" value="numbering">
+      <div class="ds-form-grid">
+        <div class="ds-field"><label>Non NABL Prefix</label><input name="non_nabl_prefix" value="{{ settings.non_nabl_prefix }}" required></div>
+        <div class="ds-field"><label>Non NABL Starting Number</label><input type="number" min="1" name="non_nabl_next_number" value="{{ settings.non_nabl_next_number }}" required></div>
+        <div class="ds-field wide"><label>Unit Dropdown Values</label><input name="unit_options" value="{{ settings.unit_options }}" placeholder="Bar,kg/cm2,MPa,psi,Pa,kPa,mmWC" required></div>
+        <div class="ds-field"><label>CC Number</label><input name="cc_number" value="{{ settings.cc_number }}" placeholder="CC-3640" required></div>
+      </div>
+      <p class="hint">Maintain the Non-NABL certificate series and the units available in instrument and calibration forms.</p>
+      <div class="ds-page-actions form-actions"><button class="ds-button primary" type="submit"><i data-lucide="save"></i>Save Numbering</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.settings-page{display:grid;gap:18px}.settings-tabs{display:flex;gap:8px}.tab{min-height:38px;border:1px solid #eef2f7;background:#fff;color:#64748b;border-radius:11px;padding:0 14px;font-size:13px;font-weight:800;cursor:pointer}.tab.active{background:#f8fafc;color:#0f172a;box-shadow:inset 0 0 0 1px #e5e7eb}.settings-panel{display:none}.settings-panel.active{display:grid;gap:18px}.compact{grid-template-columns:minmax(280px,520px)}.wi-edit-grid{grid-template-columns:1.1fr .8fr 1.3fr}.hint{margin:14px 0 0;color:#64748b;font-size:13px;line-height:1.6}.form-actions{margin-top:16px}.table-input{width:100%;min-width:160px;height:36px;border:1px solid #eef2f7;border-radius:10px;background:#fff;padding:7px 10px;font:inherit}.table-input.mono{font-family:Consolas,monospace;font-weight:700}.row-actions{white-space:nowrap}.ds-icon-btn{width:34px;height:34px;display:inline-grid;place-items:center;border:1px solid #eef2f7;border-radius:10px;background:#fff;color:#64748b;cursor:pointer}.ds-icon-btn:hover{background:#f8fafc;color:#0f172a}.ds-icon-btn.danger:hover{background:#fff1f2;color:#be123c;border-color:#fecdd3}.ds-icon-btn svg{width:16px;height:16px}@media(max-width:900px){.wi-edit-grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.settings-tabs{flex-direction:column}.compact,.wi-edit-grid{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+{% endblock %}

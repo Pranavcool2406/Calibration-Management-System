@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block page_title %}{{ 'Edit' if track else 'New' }} Outward{% endblock %}
+{% block content %}
+<form class="track-form" method="post">
+  <div class="track-head">
+    <div><h2>{{ 'Edit Outward' if track else 'New Inquiry' }}</h2><p class="muted">Received status is set only from the Mark Received button.</p></div>
+    <div class="head-actions"><a class="btn-secondary" href="{{ url_for('src_track.index') }}">Back</a><button class="btn-primary" type="submit">Save</button></div>
+  </div>
+  <div class="form-card">
+    <div class="form-grid">
+      <div><label>Month</label><input name="month" value="{{ track.month if track else '' }}" placeholder="Jan"></div>
+      <div><label>SRC No *</label><input name="src_no" value="{{ track.src_no if track else '' }}" required></div>
+      <div><label>Job No</label><input name="job_no" value="{{ track.job_no if track else '' }}"></div>
+      <div><label>Instrument Qty.</label><input type="number" min="1" name="instrument_qty" value="{{ track.instrument_qty if track else 1 }}"></div>
+      <div class="span-2"><label>Instrument Name *</label><input name="instrument_name" value="{{ track.instrument_name if track else '' }}" required></div>
+      <div><label>Instrument Range</label><input name="instrument_range" value="{{ track.instrument_range if track else '' }}"></div>
+      <div><label>Asset Code / Serial No.</label><input name="asset_serial_no" value="{{ track.asset_serial_no if track else '' }}"></div>
+      <div class="span-2"><label>M/s / Recipient Company Name *</label><input name="recipient_company_name" value="{{ track.recipient_company_name if track and track.recipient_company_name else (track.client_company_name if track else '') }}" required></div>
+      <div class="span-2"><label>M/s / Recipient Address</label><input name="recipient_company_address" value="{{ track.recipient_company_address if track else '' }}"></div>
+      <div class="span-2"><label>Client Company Name</label><input value="{{ client_name or '-' }}" readonly></div>
+      <div class="span-2"><label>Client Address</label><input value="{{ client_address or '-' }}" readonly></div>
+      <div><label>Purpose</label><select name="purpose">{% for p in ['Calib','Repair','Sale'] %}<option value="{{ p }}" {{ 'selected' if track and track.purpose == p else '' }}>{{ p }}</option>{% endfor %}</select></div>
+      <div><label>Type</label><select name="challan_type"><option value="Returnable" {{ 'selected' if not track or track.challan_type == 'Returnable' else '' }}>Returnable</option><option value="Non Returnable" {{ 'selected' if track and track.challan_type == 'Non Returnable' else '' }}>Non Returnable</option></select></div>
+      <div><label>Engineer Name</label><input name="engineer_name" value="{{ track.engineer_name if track else '' }}"></div>
+      <div><label>Dispatch Date To GCV</label><input type="date" name="dispatch_date_to_gc" value="{{ track.dispatch_date_to_gc.strftime('%Y-%m-%d') if track and track.dispatch_date_to_gc else '' }}"></div>
+      <div><label>Dispatch Date To Client</label><input type="date" name="dispatch_date_to_client" value="{{ track.dispatch_date_to_client.strftime('%Y-%m-%d') if track and track.dispatch_date_to_client else '' }}"></div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.track-form{display:flex;flex-direction:column;gap:20px}.track-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.track-head h2{margin:0}.muted{color:#64748b}.head-actions{display:flex;gap:10px}.form-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:20px;box-shadow:0 12px 34px rgba(15,23,42,.08)}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.span-2{grid-column:span 2}.form-grid label{display:block;font-size:12px;font-weight:800;text-transform:uppercase;color:#475569;margin-bottom:8px}.form-grid input,.form-grid select{width:100%;height:42px;border:1px solid #cbd5e1;border-radius:12px;padding:0 12px}.btn-primary,.btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;text-decoration:none;padding:11px 15px;font-weight:800}@media(max-width:900px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.track-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.span-2{grid-column:span 1}}
+</style>
+{% endblock %}

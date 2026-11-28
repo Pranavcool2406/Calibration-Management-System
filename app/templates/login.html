@@ -1,0 +1,335 @@
+
+<!--
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - CMS - Global Calibration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box}html{min-height:100%;background:#f8fafc}body{min-height:100vh;margin:0;font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#0f172a;background:#f8fafc;display:grid;grid-template-columns:minmax(0,1fr) 440px}::selection{background:#2563eb;color:#fff;text-shadow:none}.brand-panel ::selection{background:#3b82f6;color:#fff;text-shadow:none}[data-lucide],svg.lucide{fill:none!important;stroke:currentColor;stroke-width:2!important;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}.brand-panel{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:100vh;padding:44px;background:linear-gradient(rgba(15,23,42,.72),rgba(15,23,42,.82)),url("{{ url_for('static', filename='Calibration-bg1.jpg') }}");background-size:cover;background-position:center;color:#fff;overflow:hidden}.brand-panel::after{content:"";position:absolute;inset:auto -12% -18% 36%;height:260px;background:rgba(37,99,235,.22);filter:blur(70px);border-radius:999px}.brand-lockup{position:relative;z-index:1;display:flex;align-items:center;gap:14px}.brand-lockup img{width:54px;height:54px;object-fit:contain;border-radius:16px;background:#fff;padding:7px}.brand-lockup strong{display:block;font-size:17px;font-weight:800}.brand-lockup span{display:block;margin-top:3px;font-size:12px;color:rgba(255,255,255,.72);font-weight:600}.hero-copy{position:relative;z-index:1;max-width:720px}.hero-copy p:first-child{margin:0 0 10px;color:#93c5fd;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.12em}.hero-copy h1{margin:0;color:#fff!important;font-size:42px;line-height:1.08;font-weight:800;letter-spacing:-.03em}.hero-copy p:last-child{max-width:620px;margin:18px 0 0;color:rgba(255,255,255,.78);font-size:15px;line-height:1.8}.brand-footer{position:relative;z-index:1;color:rgba(255,255,255,.65);font-size:12px;font-weight:700}.login-side{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:32px;background:#fff;border-left:1px solid #e5e7eb}.login-wrapper{width:100%;max-width:370px}.mobile-logo{display:none;align-items:center;gap:12px;margin-bottom:26px}.mobile-logo img{width:44px;height:44px;object-fit:contain}.mobile-logo strong{display:block;font-size:16px;font-weight:800}.mobile-logo span{display:block;color:#64748b;font-size:12px;font-weight:700}.login-card{width:100%}.card-heading{margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em}.card-sub{margin:8px 0 24px;color:#64748b;font-size:14px;line-height:1.6}.alert-error{display:flex;align-items:flex-start;gap:10px;margin-bottom:18px;padding:12px 13px;border:1px solid #fecdd3;border-left:4px solid #ef4444;border-radius:14px;background:#fff1f2;color:#be123c;font-size:13px;font-weight:700}.alert-error svg,.alert-error [data-lucide]{width:16px!important;height:16px!important;min-width:16px;margin-top:1px}.form-group{margin-bottom:16px}label{display:block;margin-bottom:7px;color:#334155;font-size:12px;font-weight:800;letter-spacing:.02em}input[type="text"],input[type="password"]{width:100%;height:46px;padding:0 14px;border:1px solid #dbe3ed;border-radius:13px;background:#fff;color:#0f172a;font:inherit;font-size:14px;outline:0;transition:border-color .16s ease,box-shadow .16s ease}input:focus{border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.13)}.password-wrapper{position:relative}.password-wrapper input{padding-right:44px}.toggle-pw{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:#64748b;cursor:pointer}.toggle-pw:hover{background:#f1f5f9;color:#2563eb}.toggle-pw svg,.toggle-pw [data-lucide]{width:18px!important;height:18px!important}.remember-row{display:flex;align-items:center;gap:9px;margin:4px 0 24px}.remember-row input{width:15px;height:15px;accent-color:#2563eb}.remember-row label{margin:0;color:#64748b;font-size:13px;font-weight:700;cursor:pointer}.btn-login{width:100%!important;height:46px!important;border:1px solid #2563eb!important;border-radius:13px!important;background:#2563eb!important;color:#fff!important;font:inherit;font-size:14px!important;font-weight:800!important;cursor:pointer;box-shadow:0 12px 24px rgba(37,99,235,.22)!important;transition:background .16s ease,transform .16s ease,box-shadow .16s ease}.btn-login:hover,.btn-login:focus,.btn-login:active{background:#1d4ed8!important;border-color:#1d4ed8!important;color:#fff!important;transform:translateY(-1px);box-shadow:0 14px 28px rgba(37,99,235,.28)!important}.btn-login:focus-visible{outline:0;box-shadow:0 0 0 4px rgba(37,99,235,.18),0 14px 28px rgba(37,99,235,.28)!important}.login-footer{margin-top:22px;color:#94a3b8;text-align:center;font-size:11px;font-weight:700}.login-footer strong{color:#64748b}@media(max-width:900px){body{display:block}.brand-panel{display:none}.login-side{min-height:100vh;border-left:0}.mobile-logo{display:flex}}
+  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/typography-system.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}">
+</head>
+<body>
+  <section class="brand-panel">
+    <div class="brand-lockup">
+      <img src="{{ url_for('static', filename='gc-logo-base.png') }}" alt="Global Calibration Pvt. Ltd.">
+      <div>
+        <strong>Global Calibration</strong>
+        <span>Calibration Management System</span>
+      </div>
+    </div>
+    <div class="hero-copy">
+      <p>Enterprise Calibration</p>
+      <h1>Precise control for industrial calibration workflows.</h1>
+      <p>Manage SRC inward, calibration observations, approvals, reports, delivery challans, and instrument tracking from a focused operational system.</p>
+    </div>
+    <div class="brand-footer">CMS v1.0 - GC/R/CMS/001</div>
+  </section>
+
+  <main class="login-side">
+    <div class="login-wrapper">
+      <div class="mobile-logo">
+        <img src="{{ url_for('static', filename='gc-logo-base.png') }}" alt="Global Calibration Pvt. Ltd.">
+        <div>
+          <strong>CMS</strong>
+          <span>Global Calibration</span>
+        </div>
+      </div>
+
+      <div class="login-card">
+        <h1 class="card-heading">Welcome back</h1>
+        <p class="card-sub">Sign in to continue to CMS.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert-error" style="{% if category == 'success' %}border-color:#bbf7d0;border-left-color:#22c55e;background:#f0fdf4;color:#166534{% elif category == 'warning' or category == 'info' %}border-color:#fed7aa;border-left-color:#f97316;background:#fff7ed;color:#9a3412{% endif %}">
+              <i data-lucide="{% if category == 'success' %}circle-check{% elif category == 'warning' or category == 'info' %}triangle-alert{% else %}circle-alert{% endif %}"></i>
+              <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% if error %}
+        <div class="alert-error">
+          <i data-lucide="circle-alert"></i>
+          <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form class="gc-ds-form" method="POST" action="{{ url_for('auth.login') }}">
+          <div class="form-group gc-ds-field">
+            <label for="username">Username</label>
+            <input class="gc-ds-input" type="text" id="username" name="username" placeholder="Enter your username"
+                   value="{{ request.form.get('username', '') }}" autocomplete="username" maxlength="15" required />
+          </div>
+
+          <div class="form-group gc-ds-field">
+            <label for="password">Password</label>
+            <div class="password-wrapper">
+              <input class="gc-ds-input" type="password" id="password" name="password" placeholder="Enter your password"
+                     autocomplete="current-password" maxlength="15" required />
+              <button type="button" class="toggle-pw" onclick="togglePassword()" aria-label="Show or hide password">
+                <i id="eye-icon" data-lucide="eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="remember-row">
+            <input class="gc-ds-check-input" type="checkbox" id="remember" name="remember"/>
+            <label for="remember">Keep me signed in</label>
+          </div>
+
+          <button type="submit" class="btn-login gc-ds-button gc-ds-button--primary">Sign In</button>
+        </form>
+      </div>
+
+      <div class="login-footer">
+        <strong>CMS v1.0</strong> - GC/R/CMS/001
+      </div>
+    </div>
+  </main>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (window.lucide) window.lucide.createIcons();
+    });
+
+    function togglePassword() {
+      const pw = document.getElementById('password');
+      const icon = document.getElementById('eye-icon');
+      if (pw.type === 'password') {
+        pw.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        pw.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
+-->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - CMS - Global Calibration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box}html{min-height:100%;background:#f8fafc}body{min-height:100vh;margin:0;font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#0f172a;background:#f8fafc;display:grid;grid-template-columns:minmax(0,1fr) 440px}::selection{background:#2563eb;color:#fff;text-shadow:none}.brand-panel ::selection{background:#3b82f6;color:#fff;text-shadow:none}[data-lucide],svg.lucide{fill:none!important;stroke:currentColor;stroke-width:2!important;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}.brand-panel{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:100vh;padding:44px;background:linear-gradient(rgba(15,23,42,.72),rgba(15,23,42,.82)),url("{{ url_for('static', filename='Calibration-bg1.jpg') }}");background-size:cover;background-position:center;color:#fff;overflow:hidden}.brand-panel::after{content:"";position:absolute;inset:auto -12% -18% 36%;height:260px;background:rgba(37,99,235,.22);filter:blur(70px);border-radius:999px}.brand-lockup{position:relative;z-index:1;display:flex;align-items:center;gap:14px}.brand-lockup img{width:54px;height:54px;object-fit:contain;border-radius:16px;background:#fff;padding:7px}.brand-lockup strong{display:block;font-size:17px;font-weight:800}.brand-lockup span{display:block;margin-top:3px;font-size:12px;color:rgba(255,255,255,.72);font-weight:600}.hero-copy{position:relative;z-index:1;max-width:720px}.hero-copy p:first-child{margin:0 0 10px;color:#93c5fd;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.12em}.hero-copy h1{margin:0;color:#fff!important;font-size:42px;line-height:1.08;font-weight:800;letter-spacing:-.03em}.hero-copy p:last-child{max-width:620px;margin:18px 0 0;color:rgba(255,255,255,.78);font-size:15px;line-height:1.8}.brand-footer{position:relative;z-index:1;color:rgba(255,255,255,.65);font-size:12px;font-weight:700}.login-side{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:32px;background:#fff;border-left:1px solid #e5e7eb}.login-wrapper{width:100%;max-width:370px}.mobile-logo{display:none;align-items:center;gap:12px;margin-bottom:26px}.mobile-logo img{width:44px;height:44px;object-fit:contain}.mobile-logo strong{display:block;font-size:16px;font-weight:800}.mobile-logo span{display:block;color:#64748b;font-size:12px;font-weight:700}.login-card{width:100%}.card-heading{margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em}.card-sub{margin:8px 0 24px;color:#64748b;font-size:14px;line-height:1.6}.alert-error{display:flex;align-items:flex-start;gap:10px;margin-bottom:18px;padding:12px 13px;border:1px solid #fecdd3;border-left:4px solid #ef4444;border-radius:14px;background:#fff1f2;color:#be123c;font-size:13px;font-weight:700}.alert-error svg,.alert-error [data-lucide]{width:16px!important;height:16px!important;min-width:16px;margin-top:1px}.form-group{margin-bottom:16px}label{display:block;margin-bottom:7px;color:#334155;font-size:12px;font-weight:800;letter-spacing:.02em}input[type="text"],input[type="password"]{width:100%;height:46px;padding:0 14px;border:1px solid #dbe3ed;border-radius:13px;background:#fff;color:#0f172a;font:inherit;font-size:14px;outline:0;transition:border-color .16s ease,box-shadow .16s ease}input:focus{border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.13)}.password-wrapper{position:relative}.password-wrapper input{padding-right:44px}.toggle-pw{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:#64748b;cursor:pointer}.toggle-pw:hover{background:#f1f5f9;color:#2563eb}.toggle-pw svg,.toggle-pw [data-lucide]{width:18px!important;height:18px!important}.remember-row{display:flex;align-items:center;gap:9px;margin:4px 0 24px}.remember-row input{width:15px;height:15px;accent-color:#2563eb}.remember-row label{margin:0;color:#64748b;font-size:13px;font-weight:700;cursor:pointer}.btn-login{width:100%!important;height:46px!important;border:1px solid #2563eb!important;border-radius:13px!important;background:#2563eb!important;color:#fff!important;font:inherit;font-size:14px!important;font-weight:800!important;cursor:pointer;box-shadow:0 12px 24px rgba(37,99,235,.22)!important;transition:background .16s ease,transform .16s ease,box-shadow .16s ease}.btn-login:hover,.btn-login:focus,.btn-login:active{background:#1d4ed8!important;border-color:#1d4ed8!important;color:#fff!important;transform:translateY(-1px);box-shadow:0 14px 28px rgba(37,99,235,.28)!important}.btn-login:focus-visible{outline:0;box-shadow:0 0 0 4px rgba(37,99,235,.18),0 14px 28px rgba(37,99,235,.28)!important}.login-footer{margin-top:22px;color:#94a3b8;text-align:center;font-size:11px;font-weight:700}.login-footer strong{color:#64748b}@media(max-width:900px){body{display:block}.brand-panel{display:none}.login-side{min-height:100vh;border-left:0}.mobile-logo{display:flex}}
+  </style>
+  <style>
+    /* ===== Dynamic Island system status ===== */
+    .system-status-card{position:fixed;top:14px;left:50%;z-index:9999;width:58px;min-height:58px;padding:8px;border:1px solid rgba(191,219,254,.9);border-radius:999px;background:#fff;box-shadow:0 14px 34px rgba(15,23,42,.16),0 3px 8px rgba(37,99,235,.08);display:flex;align-items:center;gap:12px;overflow:hidden;opacity:0;transform:translate(-50%,-18px) scale(.86);transform-origin:top center;transition:width .62s cubic-bezier(.22,1,.36,1),padding .62s cubic-bezier(.22,1,.36,1),border-radius .62s ease,box-shadow .2s ease,opacity .35s ease,transform .35s ease}
+    .system-status-card.is-visible{opacity:1;transform:translate(-50%,0) scale(1)}
+    .system-status-card.is-expanded{width:min(342px,calc(100vw - 32px));padding:10px 16px 10px 10px;border-radius:22px}
+    .system-status-card:hover{box-shadow:0 20px 42px rgba(15,23,42,.2),0 5px 12px rgba(37,99,235,.12);transform:translate(-50%,2px) scale(1.01)}
+    .system-status-icon{position:relative;display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:#eff6ff;color:#2563eb}
+    .system-status-icon::after{content:"";position:absolute;right:1px;bottom:1px;width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.16);animation:status-pulse 1.8s ease-in-out infinite}
+    .system-status-icon svg{width:22px;height:22px;overflow:visible}
+    .system-status-icon circle{stroke-dasharray:70;stroke-dashoffset:70;animation:status-ring .55s ease-out .25s forwards}
+    .system-status-icon path{stroke-dasharray:24;stroke-dashoffset:24;animation:status-check .4s .67s ease-out forwards}
+    .system-status-copy{min-width:0;opacity:0;transform:translateX(-8px);transition:opacity .3s ease .24s,transform .45s ease .24s;white-space:nowrap}
+    .system-status-card.is-expanded .system-status-copy{opacity:1;transform:translateX(0)}
+    .system-status-copy strong{display:block;color:#0f172a;font-size:13px;font-weight:800;line-height:1.25}
+    .system-status-copy span{display:block;margin-top:4px;color:#64748b;font-size:11px;font-weight:600;line-height:1.35}
+    @keyframes status-ring{to{stroke-dashoffset:0}}
+    @keyframes status-check{to{stroke-dashoffset:0}}
+    @keyframes status-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.78)}}
+    @media(prefers-reduced-motion:reduce){.system-status-card,.system-status-copy{transition:none}.system-status-icon circle,.system-status-icon path,.system-status-icon::after{animation:none;stroke-dashoffset:0}.system-status-card{transform:translate(-50%,-18px)}.system-status-card.is-visible{transform:translate(-50%,0)}}
+    @media(max-width:900px){.system-status-card{top:12px}.system-status-card.is-expanded{width:min(342px,calc(100vw - 24px))}}
+  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/typography-system.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}">
+</head>
+<body>
+  <section class="brand-panel">
+    <div class="brand-lockup">
+      <img src="{{ url_for('static', filename='gc-logo-base.png') }}" alt="Global Calibration Pvt. Ltd.">
+      <div>
+        <strong>Global Calibration</strong>
+        <span>Calibration Management System</span>
+      </div>
+    </div>
+    <div class="hero-copy">
+      <p>Enterprise Calibration</p>
+      <h1>Precise control for industrial calibration workflows.</h1>
+      <p>Manage SRC inward, calibration observations, approvals, reports, delivery challans, and instrument tracking from a focused operational system.</p>
+    </div>
+    <div class="brand-footer">CMS v1.0 - GC/R/CMS/001</div>
+  </section>
+
+  <main class="login-side">
+    <div class="login-wrapper">
+      <div class="mobile-logo">
+        <img src="{{ url_for('static', filename='gc-logo-base.png') }}" alt="Global Calibration Pvt. Ltd.">
+        <div>
+          <strong>CMS</strong>
+          <span>Global Calibration</span>
+        </div>
+      </div>
+
+      <div class="login-card">
+        <h1 class="card-heading">Welcome back</h1>
+        <p class="card-sub">Sign in to continue to CMS.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert-error" style="{% if category == 'success' %}border-color:#bbf7d0;border-left-color:#22c55e;background:#f0fdf4;color:#166534{% elif category == 'warning' or category == 'info' %}border-color:#fed7aa;border-left-color:#f97316;background:#fff7ed;color:#9a3412{% endif %}">
+              <i data-lucide="{% if category == 'success' %}circle-check{% elif category == 'warning' or category == 'info' %}triangle-alert{% else %}circle-alert{% endif %}"></i>
+              <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% if error %}
+        <div class="alert-error">
+          <i data-lucide="circle-alert"></i>
+          <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form class="gc-ds-form" method="POST" action="{{ url_for('auth.login') }}">
+          <div class="form-group gc-ds-field">
+            <label for="username">Username</label>
+            <input class="gc-ds-input" type="text" id="username" name="username" placeholder="Enter your username"
+                   value="{{ request.form.get('username', '') }}" autocomplete="username" maxlength="15" required />
+          </div>
+
+          <div class="form-group gc-ds-field">
+            <label for="password">Password</label>
+            <div class="password-wrapper">
+              <input class="gc-ds-input" type="password" id="password" name="password" placeholder="Enter your password"
+                     autocomplete="current-password" maxlength="15" required />
+              <button type="button" class="toggle-pw" onclick="togglePassword()" aria-label="Show or hide password">
+                <i id="eye-icon" data-lucide="eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="remember-row">
+            <input class="gc-ds-check-input" type="checkbox" id="remember" name="remember"/>
+            <label for="remember">Keep me signed in</label>
+          </div>
+
+          <button type="submit" class="btn-login gc-ds-button gc-ds-button--primary">Sign In</button>
+        </form>
+      </div>
+
+      <div class="login-footer">
+        <strong>CMS v1.0</strong> - GC/R/CMS/001
+      </div>
+    </div>
+  </main>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (window.lucide) window.lucide.createIcons();
+    });
+
+    function togglePassword() {
+      const pw = document.getElementById('password');
+      const icon = document.getElementById('eye-icon');
+      if (pw.type === 'password') {
+        pw.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        pw.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+  </script>
+
+  <aside id="system-status-card" class="system-status-card" role="status" aria-live="polite" aria-label="System status">
+    <span class="system-status-icon" aria-hidden="true">
+      <svg viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.5"></circle>
+        <path d="m10.5 16.2 3.6 3.6 7.5-8" fill="none" stroke="currentColor" stroke-width="2.5"></path>
+      </svg>
+    </span>
+    <span class="system-status-copy">
+      <strong>System is up to date</strong>
+      <span>All CMS services are operating normally.</span>
+    </span>
+  </aside>
+  <script>
+    (function () {
+      const statusCard = document.getElementById('system-status-card');
+      if (!statusCard) return;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let soundPlayed = false;
+      function playStatusChime() {
+        if (soundPlayed || reducedMotion) return;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        try {
+          const context = new AudioContext();
+          const start = () => {
+            if (soundPlayed) return;
+            soundPlayed = true;
+            const now = context.currentTime;
+            const gain = context.createGain();
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.035, now + 0.018);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+            gain.connect(context.destination);
+            [660, 880].forEach((frequency, index) => {
+              const oscillator = context.createOscillator();
+              oscillator.type = 'sine';
+              oscillator.frequency.value = frequency;
+              oscillator.connect(gain);
+              oscillator.start(now + index * 0.08);
+              oscillator.stop(now + 0.23 + index * 0.08);
+            });
+            window.setTimeout(() => context.close(), 500);
+          };
+          if (context.state === 'suspended') {
+            context.resume().then(start).catch(() => context.close());
+          } else {
+            start();
+          }
+        } catch (_) {
+          // Audio is optional and must never affect login functionality.
+        }
+      }
+      const expandTimer = window.setTimeout(() => statusCard.classList.add('is-expanded'), reducedMotion ? 0 : 420);
+      const hideTimer = window.setTimeout(() => {
+        statusCard.classList.remove('is-expanded');
+        window.setTimeout(() => statusCard.remove(), reducedMotion ? 0 : 560);
+      }, reducedMotion ? 5200 : 12000);
+      window.requestAnimationFrame(() => statusCard.classList.add('is-visible'));
+      window.setTimeout(playStatusChime, reducedMotion ? 0 : 180);
+      window.addEventListener('pointerdown', playStatusChime, { once: true, passive: true });
+      window.addEventListener('keydown', playStatusChime, { once: true });
+      window.addEventListener('pagehide', () => {
+        window.clearTimeout(expandTimer);
+        window.clearTimeout(hideTimer);
+      }, { once: true });
+    }());
+  </script>
+</body>
+</html>
+
+
+
+
+ <!-- This Application under Maintainance please wait some time for access !! 
+site is live before 3 PM 
+Aplogize for it which is highly regrated !! -->

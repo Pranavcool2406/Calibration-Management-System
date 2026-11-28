@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block page_title %}Edit {{ user.username }}{% endblock %}
+{% block content %}
+
+<style>
+    /* 🎨 iOS Light Theme Variables */
+    :root {
+        --primary-blue: #007AFF;
+        --accent-blue: #0A84FF;
+        --bg-color: #F5F5F7;
+        --card-bg: #FFFFFF;
+        --secondary-bg: #EFEFF4;
+        --text-primary: #000000;
+        --text-secondary: #6E6E73;
+        --text-muted: #8E8E93;
+        --input-border: #D1D1D6;
+        --glass-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    /* 📐 Layout & Typography */
+    .form-container {
+        font-family: -apple-system, BlinkMacSystemFont, "San Francisco", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        display: flex;
+        justify-content: center;
+        padding: 40px 24px;
+        min-height: 100vh;
+        box-sizing: border-box;
+    }
+
+    .form-card {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 32px;
+        width: 100%;
+        max-width: 600px;
+        box-shadow: var(--glass-shadow);
+    }
+
+    .form-card h2 {
+        font-size: 28px;
+        font-weight: 600;
+        margin-top: 0;
+        margin-bottom: 24px;
+        letter-spacing: -0.5px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .form-card h2 i {
+        color: var(--primary-blue);
+    }
+
+    /* 🧊 Grid Layout for Inputs */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px; /* Consistent spacing between all form elements */
+    }
+
+    @media (min-width: 600px) {
+        .form-grid {
+            grid-template-columns: 1fr 1fr; /* 2 columns on larger screens */
+        }
+        
+        /* Make the password and group span full width for better flow */
+        .form-group:nth-child(4),
+        .form-group:nth-child(5) {
+            grid-column: 1 / -1; 
+        }
+    }
+
+    .form-group > label {
+        display: block;
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+        font-weight: 500;
+        padding-left: 4px;
+    }
+
+    /* Input & Select Fields */
+    input[type="text"], 
+    input[type="email"], 
+    input[type="password"], 
+    select {
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--input-border);
+        background-color: transparent;
+        font-size: 16px;
+        font-family: inherit;
+        color: var(--text-primary);
+        box-sizing: border-box;
+        transition: all 0.25s ease-in-out;
+    }
+
+    input:focus, 
+    select:focus {
+        border-color: var(--primary-blue);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
+    }
+
+    /* Custom iOS Select Dropdown Chevron */
+    select {
+        -webkit-appearance: none;
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236E6E73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        background-size: 16px;
+        padding-right: 40px;
+        cursor: pointer;
+    }
+
+    /* 🚀 Buttons */
+    .form-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 32px;
+    }
+
+    .btn-primary, 
+    .btn-secondary {
+        flex: 1;
+        padding: 14px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 500;
+        text-align: center;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        box-sizing: border-box;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: var(--primary-blue);
+        color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+        background: var(--accent-blue);
+        transform: scale(0.98);
+    }
+
+    .btn-secondary {
+        background: var(--secondary-bg);
+        color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+        background: #E5E5EA;
+        transform: scale(0.98);
+    }
+</style>
+
+<div class="form-container">
+    <div class="form-card">
+        <h2><i data-lucide="user-pen"></i> Edit User: {{ user.username }}</h2>
+        <form method="POST">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Username *</label>
+                    <input type="text" name="username" value="{{ user.username }}" maxlength="15" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" value="{{ user.email or '' }}" placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="full_name" value="{{ user.full_name or '' }}" placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>New Password (leave blank to keep unchanged)</label>
+                    <input type="password" name="password" placeholder="6-15 characters" minlength="6" maxlength="15">
+                </div>
+                <div class="form-group">
+                    <label>Group</label>
+                    <select name="group_id">
+                        <option value="">— No Group —</option>
+                        {% for group in groups %}
+                        <option value="{{ group.id }}" {% if user.group_id == group.id %}selected{% endif %}>
+                            {{ group.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-buttons">
+                <button type="submit" class="btn-primary"><i data-lucide="save"></i> Save Changes</button>
+                <a href="{{ url_for('users.index') }}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
