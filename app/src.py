@@ -190,19 +190,29 @@ def _next_src_for_company(company_name, accreditation_type='NABL', generated_tra
     # SRC numbers follow the entry sequence. Keep the current number only
     # while consecutive entries belong to the same company; a company change
     # always starts the next SRC number, even if that company appeared earlier.
-    latest = Instrument.query.order_by(
-        Instrument.id.desc()
-    ).first()
+    # Derive the next number from the records as well as the setting so a stale
+    # setting cannot make every new SRC reuse the same value.
+    rows = Instrument.query.order_by(Instrument.id.desc()).all()
+    latest = rows[0] if rows else None
     if latest and company and (latest.customer_name or '').strip().casefold() == company.casefold():
         return latest.src_no, False
 
-    # Continue from the latest numeric SRC value. This keeps the live sequence
-    # correct even when older settings contain a stale starting number.
-    if latest and str(latest.src_no or '').strip().isdigit():
-        return str(int(str(latest.src_no).strip()) + 1), True
-
+    # Continue from the highest numeric SRC value. This keeps the live sequence
+    # correct even when older settings contain a stale starting number or the
+    # last inserted row has a non-numeric/imported SRC value.
+    numeric_srcs = [
+        int(str(row.src_no).strip())
+        for row in rows
+        if str(row.src_no or '').strip().isdigit()
+    ]
     prefix = AppSetting.get_value('src_prefix', '')
-    next_no, _ = _number(prefix, AppSetting.get_value('src_next_number', AppSetting.get_value('src_starting_number', '850')), 1)
+    configured = AppSetting.get_value('src_next_number', AppSetting.get_value('src_starting_number', '850'))
+    try:
+        configured_value = max(int(configured), 1)
+    except (TypeError, ValueError):
+        configured_value = 1
+    next_value = max(numeric_srcs, default=configured_value - 1) + 1
+    next_no, _ = _number(prefix, next_value, 1)
     return next_no, True
 
 

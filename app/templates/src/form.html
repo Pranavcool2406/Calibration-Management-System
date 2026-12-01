@@ -238,7 +238,8 @@ if (customer && !{{ 'true' if instrument else 'false' }}) {
       document.getElementById('jobNo').value = '';
       return;
     }
-    const response = await fetch(`{{ url_for('src.number_preview') }}?customer_name=${encodeURIComponent(name)}`);
+    const accreditation = document.querySelector('[name="accreditation_type"]')?.value || 'NABL';
+    const response = await fetch(`{{ url_for('src.number_preview') }}?customer_name=${encodeURIComponent(name)}&accreditation_type=${encodeURIComponent(accreditation)}`);
     if (!response.ok) return;
     const data = await response.json();
     document.getElementById('srcNo').value = data.src_no;
