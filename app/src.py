@@ -257,10 +257,10 @@ def _next_job_letter(current):
 
 def _tracking_key_exists(tracking_no):
     key = str(tracking_no or '').strip()
-    return bool(
-        Instrument.query.filter_by(nabl_tracking_no=key).first()
-        or NablTrack.query.filter_by(nabl_no=key).first()
-    )
+    if Instrument.query.filter_by(nabl_tracking_no=key).first():
+        return True
+    record = NablTrack.query.filter_by(nabl_no=key).first()
+    return bool(record and (record.instrument_id is not None or record.used_at is not None or record.status == 'USED'))
 
 
 def _next_available_src_job(src_no, job_no, is_new_src, accreditation_type):
