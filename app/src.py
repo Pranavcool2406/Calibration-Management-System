@@ -4,9 +4,9 @@ import os
 import subprocess
 from flask import Response, send_file
 from flask_login import login_required, current_user
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from app import db
-from app.models import AppSetting, Instrument, NablTrack
+from app.models import AppSetting, CalibrationRecord, Instrument, NablTrack, SrcTrack
 try:
     from app.nabl_track import allocated_nabl_for_user, ensure_nabl_track_entry, nabl_number_for
 except ImportError:
@@ -656,8 +656,21 @@ def delete(id):
     if not (current_user.is_superadmin or instrument.created_by == current_user.id):
         flash('Permission denied.', 'error')
         return redirect(url_for('src.index'))
-    db.session.delete(instrument)
-    db.session.commit()
+    try:
+        # Clear nullable tracking links before removing the parent instrument.
+        for track in NablTrack.query.filter_by(instrument_id=instrument.id).all():
+            track.instrument_id = None
+        for outward in SrcTrack.query.filter_by(source_instrument_id=instrument.id).all():
+            outward.source_instrument_id = None
+        calibration = CalibrationRecord.query.filter_by(instrument_id=instrument.id).first()
+        if calibration:
+            db.session.delete(calibration)
+        db.session.delete(instrument)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash('Instrument could not be deleted because it is still referenced by another record.', 'error')
+        return redirect(url_for('src.index'))
     flash('Instrument deleted.', 'success')
     return redirect(url_for('src.index'))
 
