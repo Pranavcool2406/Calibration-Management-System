@@ -132,7 +132,7 @@ def ensure_nabl_track_entry(instrument, user_id=None):
     return record
 
 
-def allocated_nabl_for_user(company_name, user):
+def allocated_nabl_for_user(company_name, user, expected_nabl_no=None):
     names = {str(value or '').strip().casefold() for value in (user.full_name, user.username)}
     used_tracking_numbers = {
         str(value or '').strip().casefold()
@@ -150,6 +150,8 @@ def allocated_nabl_for_user(company_name, user):
     )
     candidates = query.with_for_update().order_by(NablTrack.sr_no.asc().nullslast(), NablTrack.id.asc()).all()
     for record in candidates:
+        if expected_nabl_no and str(record.nabl_no or '').strip().casefold() != str(expected_nabl_no).strip().casefold():
+            continue
         if str(record.nabl_no or '').strip().casefold() in used_tracking_numbers:
             continue
         if record.company and company_name and record.company.strip().casefold() != company_name.strip().casefold():

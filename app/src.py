@@ -187,32 +187,23 @@ def _next_tracking_number(accreditation_type, src_no=None, job_no=None):
 
 def _next_src_for_company(company_name, accreditation_type='NABL', generated_tracking_no=None):
     company = (company_name or '').strip()
-    # SRC numbers follow the entry sequence. Keep the current number only
-    # while consecutive entries belong to the same company; a company change
-    # always starts the next SRC number, even if that company appeared earlier.
-    # Derive the next number from the records as well as the setting so a stale
-    # setting cannot make every new SRC reuse the same value.
-    rows = Instrument.query.order_by(Instrument.id.desc()).all()
-    latest = rows[0] if rows else None
-    if latest and company and (latest.customer_name or '').strip().casefold() == company.casefold():
-        return latest.src_no, False
-
-    # Continue from the highest numeric SRC value. This keeps the live sequence
-    # correct even when older settings contain a stale starting number or the
-    # last inserted row has a non-numeric/imported SRC value.
-    numeric_srcs = [
-        int(str(row.src_no).strip())
-        for row in rows
-        if str(row.src_no or '').strip().isdigit()
-    ]
-    prefix = AppSetting.get_value('src_prefix', '')
     configured = AppSetting.get_value('src_next_number', AppSetting.get_value('src_starting_number', '850'))
     try:
         configured_value = max(int(configured), 1)
     except (TypeError, ValueError):
         configured_value = 1
-    next_value = max(numeric_srcs, default=configured_value - 1) + 1
-    next_no, _ = _number(prefix, next_value, 1)
+    # SRC numbers follow the entry sequence. Keep the current number only
+    # while consecutive entries belong to the same company; a company change
+    # always starts the next SRC number, even if that company appeared earlier.
+    rows = Instrument.query.order_by(Instrument.id.desc()).all()
+    latest = rows[0] if rows else None
+    latest_src = str(latest.src_no or '').strip() if latest else ''
+    if latest and company and (latest.customer_name or '').strip().casefold() == company.casefold() \
+            and latest_src.isdigit() and int(latest_src) == configured_value - 1:
+        return latest.src_no, False
+
+    prefix = AppSetting.get_value('src_prefix', '')
+    next_no, _ = _number(prefix, configured_value, 1)
     return next_no, True
 
 
@@ -349,20 +340,20 @@ def new():
         accreditation_type = request.form.get('accreditation_type') or 'NABL'
         allocation = None
         tracking_key = None
+        src_no, is_new_src = _next_src_for_company(
+            request.form.get('customer_name'), accreditation_type, None,
+        )
+        # Generate the job number on the server so an old/stale preview
+        # cannot save an incorrect value after the company changes.
+        job_no = _job_number_for_customer(request.form.get('customer_name'))
+        tracking_no, tracking_key = _next_tracking_number(accreditation_type, src_no, job_no)
         if accreditation_type.strip().upper() == 'NABL':
-            allocation = allocated_nabl_for_user(request.form.get('customer_name'), current_user)
-        if allocation:
-            src_no, is_new_src = allocation.src_no, False
-            job_no = allocation.job_no
-            tracking_no = allocation.nabl_no
-        else:
-            src_no, is_new_src = _next_src_for_company(
-                request.form.get('customer_name'), accreditation_type, None,
+            allocation = allocated_nabl_for_user(
+                request.form.get('customer_name'), current_user, expected_nabl_no=tracking_no,
             )
-            # Generate the job number on the server so an old/stale preview
-            # cannot save an incorrect value after the company changes.
-            job_no = _job_number_for_customer(request.form.get('customer_name'))
-            tracking_no, tracking_key = _next_tracking_number(accreditation_type, src_no, job_no)
+            if allocation:
+                tracking_no = allocation.nabl_no
+                tracking_key = None
         # A tracking number is unique across SRC records. Check before the
         # insert so a stale allocation or retry becomes a validation message,
         # rather than an unhandled database error.
