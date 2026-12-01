@@ -19,7 +19,7 @@ except ImportError:
     def ensure_nabl_track_entry(instrument, user_id=None):
         return None
 
-    def allocated_nabl_for_user(company_name, user):
+    def allocated_nabl_for_user(company_name, user, expected_nabl_no=None):
         return None
 from datetime import datetime, timedelta
 from reportlab.lib.units import mm
