@@ -134,6 +134,12 @@ def ensure_nabl_track_entry(instrument, user_id=None):
 
 def allocated_nabl_for_user(company_name, user):
     names = {str(value or '').strip().casefold() for value in (user.full_name, user.username)}
+    used_tracking_numbers = {
+        str(value or '').strip().casefold()
+        for (value,) in Instrument.query.with_entities(Instrument.nabl_tracking_no).filter(
+            Instrument.nabl_tracking_no.isnot(None)
+        ).all()
+    }
     query = NablTrack.query.filter(
         NablTrack.status.in_(['AVAILABLE', 'ALLOCATED', 'RESERVED']),
         NablTrack.nabl_no.notlike('NONNABL-%'),
@@ -144,6 +150,8 @@ def allocated_nabl_for_user(company_name, user):
     )
     candidates = query.with_for_update().order_by(NablTrack.sr_no.asc().nullslast(), NablTrack.id.asc()).all()
     for record in candidates:
+        if str(record.nabl_no or '').strip().casefold() in used_tracking_numbers:
+            continue
         if record.company and company_name and record.company.strip().casefold() != company_name.strip().casefold():
             continue
         if record.allocated_to == user.id or (record.person or '').strip().casefold() in names:
