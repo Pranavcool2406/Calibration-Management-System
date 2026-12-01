@@ -6,7 +6,7 @@ from flask import Response, send_file
 from flask_login import login_required, current_user
 from sqlalchemy.exc import IntegrityError
 from app import db
-from app.models import AppSetting, Instrument
+from app.models import AppSetting, Instrument, NablTrack
 try:
     from app.nabl_track import allocated_nabl_for_user, ensure_nabl_track_entry, nabl_number_for
 except ImportError:
@@ -241,6 +241,55 @@ def _job_number_for_customer(company_name):
     return letters or 'A'
 
 
+def _next_job_letter(current):
+    value = 0
+    for letter in str(current or 'A').strip().upper():
+        if not letter.isalpha():
+            return 'A'
+        value = value * 26 + (ord(letter) - ord('A') + 1)
+    value += 1
+    letters = ''
+    while value:
+        value, remainder = divmod(value - 1, 26)
+        letters = chr(ord('A') + remainder) + letters
+    return letters or 'A'
+
+
+def _tracking_key_exists(tracking_no):
+    key = str(tracking_no or '').strip()
+    return bool(
+        Instrument.query.filter_by(nabl_tracking_no=key).first()
+        or NablTrack.query.filter_by(nabl_no=key).first()
+    )
+
+
+def _next_available_src_job(src_no, job_no, is_new_src, accreditation_type):
+    if (accreditation_type or 'NABL').strip().upper() != 'NABL':
+        return src_no, job_no
+    candidate_src, candidate_job = str(src_no or '').strip(), str(job_no or '').strip().upper()
+    for _ in range(1000):
+        tracking_no = nabl_number_for(candidate_src, candidate_job)
+        if not _tracking_key_exists(tracking_no):
+            return candidate_src, candidate_job
+        if is_new_src and candidate_src.isdigit():
+            candidate_src = str(int(candidate_src) + 1)
+            candidate_job = 'A'
+        else:
+            candidate_job = _next_job_letter(candidate_job)
+    raise ValueError('No available SRC and Job number could be generated.')
+
+
+def _advance_src_cursor(src_no):
+    if not str(src_no or '').strip().isdigit():
+        return
+    current = AppSetting.get_value('src_next_number', '1')
+    try:
+        current_value = int(current)
+    except (TypeError, ValueError):
+        current_value = 1
+    AppSetting.set_value('src_next_number', str(max(current_value, int(str(src_no).strip()) + 1)))
+
+
 def _bump_number(key):
     current = AppSetting.get_value(key, '1')
     try:
@@ -326,7 +375,11 @@ def number_preview():
         company_name,
         request.args.get('accreditation_type', 'NABL'),
     )
-    return jsonify({'src_no': src_no, 'job_no': _job_number_for_customer(company_name), 'src_reused': reused})
+    job_no = _job_number_for_customer(company_name)
+    src_no, job_no = _next_available_src_job(
+        src_no, job_no, reused, request.args.get('accreditation_type', 'NABL'),
+    )
+    return jsonify({'src_no': src_no, 'job_no': job_no, 'src_reused': reused})
 
 
 @src_bp.route('/new', methods=['GET', 'POST'])
@@ -354,6 +407,9 @@ def new():
             if allocation:
                 tracking_no = allocation.nabl_no
                 tracking_key = None
+            else:
+                src_no, job_no = _next_available_src_job(src_no, job_no, is_new_src, accreditation_type)
+                tracking_no, tracking_key = _next_tracking_number(accreditation_type, src_no, job_no)
         # A tracking number is unique across SRC records. Check before the
         # insert so a stale allocation or retry becomes a validation message,
         # rather than an unhandled database error.
@@ -403,7 +459,7 @@ def new():
             if instrument.accreditation_type.strip().upper() == 'NABL':
                 ensure_nabl_track_entry(instrument, current_user.id)
             if is_new_src:
-                _bump_number('src_next_number')
+                _advance_src_cursor(src_no)
             if is_new_src:
                 AppSetting.set_value('job_next_number', '1')
             _bump_number('job_next_number')
