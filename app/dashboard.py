@@ -15,9 +15,18 @@ def _delivery_item_matches_instrument(item, instrument, challan):
         value = clean(value)
         return value if value not in {'', '-', '--', '---', '----', 'n/a', 'na', 'null', 'none'} else ''
 
+    def same_customer(left, right):
+        if not left or not right:
+            return False
+        if left == right:
+            return True
+        # Delivery Challans may contain the customer's approved short label
+        # (for example HAIER) while SRC stores the legal customer name.
+        return left.split(' ', 1)[0] == right.split(' ', 1)[0] and len(left.split(' ', 1)[0]) >= 4
+
     customer = usable(challan.customer_name)
     instrument_customer = usable(instrument.customer_name)
-    if not customer or not instrument_customer or customer != instrument_customer:
+    if not same_customer(customer, instrument_customer):
         return False
 
     segments = {}
